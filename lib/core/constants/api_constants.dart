@@ -32,8 +32,8 @@ class ApiConstants {
   static const String stockIsClosed = '/stock/is-closed';
 
   // Orders — SO / LO / PO live under delivery_orders on the API and are
-  // distinguished by `document_type`. Delivery Orders (DO) were retired:
-  // POST /delivery-orders no longer exists, so the app has no DO endpoints.
+  // distinguished by `document_type`. Legacy Delivery Orders are read-only.
+  static const String legacyDeliveryOrders = '/delivery-orders';
   static const String salesOrders = '/sales-orders'; // SO: Main Branch -> Pertamina
   static const String loadingOrders = '/loading-orders'; // LO: loading instruction to Transportir
   static const String purchaseOrders = '/purchase-orders'; // PO: Branches -> Main Branch

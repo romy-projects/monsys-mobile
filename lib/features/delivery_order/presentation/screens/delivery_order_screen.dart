@@ -46,8 +46,9 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
         // Search filter
         if (query.isNotEmpty) {
           final doNumber = (order['do_number'] ?? '').toString().toLowerCase();
-          final branchName =
-              (order['destination_branch']?['name'] ?? '').toString().toLowerCase();
+          final branchName = (order['destination_branch']?['name'] ?? '')
+              .toString()
+              .toLowerCase();
           return doNumber.contains(query) || branchName.contains(query);
         }
         return true;
@@ -63,7 +64,7 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
 
     try {
       final apiService = ref.read(apiServiceProvider);
-      final response = await apiService.get(ApiConstants.deliveryOrders);
+      final response = await apiService.get(ApiConstants.legacyDeliveryOrders);
 
       if (response.statusCode == 200) {
         final responseData = response.data;
@@ -85,82 +86,6 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
         _errorMessage = 'Failed to load delivery orders';
         _isLoading = false;
       });
-    }
-  }
-
-  Future<void> _updateOrderStatus(String orderId, String action) async {
-    // Confirmation dialog
-    final actionLabels = {
-      'submit': 'Submit',
-      'approve': 'Approve',
-      'mark-in-transit': 'Mark In-Transit',
-      'receive': 'Mark Received',
-      'cancel': 'Cancel',
-    };
-    final actionLabel = actionLabels[action] ?? action;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(action == 'cancel' ? 'Cancel Order' : actionLabel),
-        content: Text(
-          action == 'cancel'
-              ? 'Are you sure you want to cancel this order?'
-              : 'Are you sure you want to $actionLabel this order?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('No'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: action == 'cancel'
-                ? FilledButton.styleFrom(backgroundColor: Colors.red)
-                : null,
-            child: Text(action == 'cancel' ? 'Yes, Cancel' : 'Yes'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    try {
-      final apiService = ref.read(apiServiceProvider);
-      final response = await apiService.post(
-        '${ApiConstants.deliveryOrders}/$orderId/$action',
-      );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Order $actionLabel successfully'),
-              backgroundColor: Colors.green,
-            ),
-          );
-        }
-        _loadDeliveryOrders();
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Failed to $actionLabel order'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to $actionLabel order'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
     }
   }
 
@@ -210,14 +135,6 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
               const SizedBox(height: 24),
               _buildDetailCard(order),
               const SizedBox(height: 24),
-              Text(
-                'Actions',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 12),
-              _buildActionButtons(order),
             ],
           ),
         ),
@@ -231,22 +148,35 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _buildDetailRow(Icons.person, 'Customer',
-                order['destination_branch']?['name'] ?? 'N/A'),
+            _buildDetailRow(
+              Icons.person,
+              'Customer',
+              order['destination_branch']?['name'] ?? 'N/A',
+            ),
             const Divider(height: 20),
             _buildDetailRow(Icons.info, 'Status', order['status'] ?? 'N/A'),
             const Divider(height: 20),
-            _buildDetailRow(Icons.calendar_today, 'Date',
-                order['order_date'] != null
-                    ? DateFormat('dd MMM yyyy')
-                        .format(DateTime.parse(order['order_date']))
-                    : 'N/A'),
-            const Divider(height: 20),
-            _buildDetailRow(Icons.location_on, 'Address',
-                order['destination_branch']?['address'] ?? 'N/A'),
+            _buildDetailRow(
+              Icons.calendar_today,
+              'Date',
+              order['order_date'] != null
+                  ? DateFormat(
+                      'dd MMM yyyy',
+                    ).format(DateTime.parse(order['order_date']))
+                  : 'N/A',
+            ),
             const Divider(height: 20),
             _buildDetailRow(
-                Icons.inventory, 'Items', order['cylinder_type']?.toString() ?? 'N/A'),
+              Icons.location_on,
+              'Address',
+              order['destination_branch']?['address'] ?? 'N/A',
+            ),
+            const Divider(height: 20),
+            _buildDetailRow(
+              Icons.inventory,
+              'Items',
+              order['cylinder_type']?.toString() ?? 'N/A',
+            ),
             if (order['notes'] != null) ...[
               const Divider(height: 20),
               _buildDetailRow(Icons.notes, 'Notes', order['notes']),
@@ -261,7 +191,11 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        Icon(
+          icon,
+          size: 18,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         const SizedBox(width: 12),
         SizedBox(
           width: 80,
@@ -279,96 +213,6 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildActionButtons(dynamic order) {
-    final status = order['status'] ?? '';
-    final orderId = order['id'].toString();
-
-    List<Widget> buttons = [];
-
-    if (status == 'pending') {
-      buttons.add(_buildActionButton(
-        label: 'Submit',
-        icon: Icons.send,
-        color: Colors.blue,
-        onPressed: () => _updateOrderStatus(orderId, 'submit'),
-      ));
-    } else if (status == 'submitted') {
-      buttons.add(_buildActionButton(
-        label: 'Approve',
-        icon: Icons.check,
-        color: Colors.green,
-        onPressed: () => _updateOrderStatus(orderId, 'approve'),
-      ));
-    } else if (status == 'approved') {
-      buttons.add(_buildActionButton(
-        label: 'Mark In-Transit',
-        icon: Icons.local_shipping,
-        color: Colors.purple,
-        onPressed: () => _updateOrderStatus(orderId, 'mark-in-transit'),
-      ));
-    } else if (status == 'in-transit') {
-      buttons.add(_buildActionButton(
-        label: 'Mark Received',
-        icon: Icons.check_circle,
-        color: Colors.teal,
-        onPressed: () => _updateOrderStatus(orderId, 'receive'),
-      ));
-    }
-
-    if (status != 'cancelled' && status != 'received') {
-      buttons.add(_buildActionButton(
-        label: 'Cancel Order',
-        icon: Icons.cancel,
-        color: Colors.red,
-        isOutlined: true,
-        onPressed: () => _updateOrderStatus(orderId, 'cancel'),
-      ));
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: buttons,
-    );
-  }
-
-  Widget _buildActionButton({
-    required String label,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onPressed,
-    bool isOutlined = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: isOutlined
-          ? OutlinedButton.icon(
-              onPressed: onPressed,
-              icon: Icon(icon),
-              label: Text(label),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: color,
-                side: BorderSide(color: color),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            )
-          : FilledButton.icon(
-              onPressed: onPressed,
-              icon: Icon(icon),
-              label: Text(label),
-              style: FilledButton.styleFrom(
-                backgroundColor: color,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
     );
   }
 
@@ -414,8 +258,10 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
                           )
                         : null,
                     isDense: true,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -446,123 +292,127 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
             child: _isLoading
                 ? _buildSkeletonLoading()
                 : _errorMessage != null
-                    ? AppErrorState(
-                        message: _errorMessage!,
-                        onRetry: _loadDeliveryOrders,
-                      )
-                    : _filteredOrders.isEmpty
-                        ? const AppEmptyState(
-                            message: 'No delivery orders found',
-                            subtitle: 'Try adjusting your search or filters',
-                            icon: Icons.local_shipping,
-                          )
-                        : RefreshIndicator(
-                            onRefresh: _loadDeliveryOrders,
-                            child: ListView.builder(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: _filteredOrders.length,
-                              itemBuilder: (context, index) {
-                                final order = _filteredOrders[index];
-                                final date = order['order_date'] != null
-                                    ? DateFormat('dd MMM yyyy').format(
-                                        DateTime.parse(order['order_date']))
-                                    : 'N/A';
+                ? AppErrorState(
+                    message: _errorMessage!,
+                    onRetry: _loadDeliveryOrders,
+                  )
+                : _filteredOrders.isEmpty
+                ? const AppEmptyState(
+                    message: 'No delivery orders found',
+                    subtitle: 'Try adjusting your search or filters',
+                    icon: Icons.local_shipping,
+                  )
+                : RefreshIndicator(
+                    onRefresh: _loadDeliveryOrders,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: _filteredOrders.length,
+                      itemBuilder: (context, index) {
+                        final order = _filteredOrders[index];
+                        final date = order['order_date'] != null
+                            ? DateFormat(
+                                'dd MMM yyyy',
+                              ).format(DateTime.parse(order['order_date']))
+                            : 'N/A';
 
-                                return Card(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(16),
-                                    onTap: () => _showOrderDetails(order),
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(16),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Container(
-                                                padding: const EdgeInsets.all(8),
-                                                decoration: BoxDecoration(
-                                                  color: _getStatusColor(
-                                                          order['status'] ?? '')
-                                                      .withOpacity(0.1),
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                ),
-                                                child: Icon(
-                                                  Icons.local_shipping,
-                                                  color: _getStatusColor(
-                                                      order['status'] ?? ''),
-                                                  size: 20,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 12),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      'Order ${order['do_number']}',
-                                                      style: const TextStyle(
-                                                        fontWeight: FontWeight.w600,
-                                                        fontSize: 15,
-                                                      ),
-                                                    ),
-                                                    Text(
-                                                      order['destination_branch']?['name'] ?? 'N/A',
-                                                      style: Theme.of(context)
-                                                          .textTheme
-                                                          .bodySmall
-                                                          ?.copyWith(
-                                                            color: Theme.of(context)
-                                                                .colorScheme
-                                                                .onSurfaceVariant,
-                                                          ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              StatusBadge(
-                                                  status: order['status'] ?? 'N/A'),
-                                            ],
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => _showOrderDetails(order),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: _getStatusColor(
+                                            order['status'] ?? '',
+                                          ).withOpacity(0.1),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
                                           ),
-                                          const SizedBox(height: 12),
-                                          Row(
-                                            children: [
-                                              Icon(
-                                                Icons.calendar_today,
-                                                size: 14,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
-                                              ),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                date,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodySmall,
-                                              ),
-                                              const Spacer(),
-                                              Icon(
-                                                Icons.chevron_right,
-                                                size: 18,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
-                                              ),
-                                            ],
+                                        ),
+                                        child: Icon(
+                                          Icons.local_shipping,
+                                          color: _getStatusColor(
+                                            order['status'] ?? '',
                                           ),
-                                        ],
+                                          size: 20,
+                                        ),
                                       ),
-                                    ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Order ${order['do_number']}',
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                            Text(
+                                              order['destination_branch']?['name'] ??
+                                                  'N/A',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      StatusBadge(
+                                        status: order['status'] ?? 'N/A',
+                                      ),
+                                    ],
                                   ),
-                                );
-                              },
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_today,
+                                        size: 14,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        date,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
+                                      ),
+                                      const Spacer(),
+                                      Icon(
+                                        Icons.chevron_right,
+                                        size: 18,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.onSurfaceVariant,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
+                        );
+                      },
+                    ),
+                  ),
           ),
         ],
       ),
@@ -617,15 +467,27 @@ class _DeliveryOrderScreenState extends ConsumerState<DeliveryOrderScreen> {
               children: [
                 Row(
                   children: [
-                    const ShimmerLoading(width: 40, height: 40, borderRadius: 10),
+                    const ShimmerLoading(
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const ShimmerLoading(width: 140, height: 14, borderRadius: 4),
+                          const ShimmerLoading(
+                            width: 140,
+                            height: 14,
+                            borderRadius: 4,
+                          ),
                           const SizedBox(height: 6),
-                          const ShimmerLoading(width: 100, height: 12, borderRadius: 4),
+                          const ShimmerLoading(
+                            width: 100,
+                            height: 12,
+                            borderRadius: 4,
+                          ),
                         ],
                       ),
                     ),
