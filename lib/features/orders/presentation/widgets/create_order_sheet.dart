@@ -173,8 +173,7 @@ class _CreateOrderSheetState extends ConsumerState<CreateOrderSheet> {
           body['so_number'] = _soNumberController.text.trim();
         }
         if (_loadingDate != null) {
-          body['loading_date'] =
-              DateFormat('yyyy-MM-dd').format(_loadingDate!);
+          body['loading_date'] = DateFormat('yyyy-MM-dd').format(_loadingDate!);
         }
       } else {
         if (_counterpartyController.text.trim().isNotEmpty) {
@@ -182,12 +181,12 @@ class _CreateOrderSheetState extends ConsumerState<CreateOrderSheet> {
         }
       }
 
-      final endpoint =
-          _isLo ? ApiConstants.loadingOrders : ApiConstants.salesOrders;
-      final response = await ref.read(apiServiceProvider).post(
-            endpoint,
-            data: body,
-          );
+      final endpoint = _isLo
+          ? ApiConstants.loadingOrders
+          : ApiConstants.salesOrders;
+      final response = await ref
+          .read(apiServiceProvider)
+          .post(endpoint, data: body);
       if (!mounted) return;
       final data = response.data;
       if (response.statusCode == 201 && data is Map) {
@@ -249,10 +248,9 @@ class _CreateOrderSheetState extends ConsumerState<CreateOrderSheet> {
               ),
               Text(
                 _titles[widget.docType] ?? 'New Order',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Text(
@@ -356,10 +354,7 @@ class _CreateOrderSheetState extends ConsumerState<CreateOrderSheet> {
               ),
               if (_errorMessage != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  _errorMessage!,
-                  style: const TextStyle(color: Colors.red),
-                ),
+                Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
               ],
               const SizedBox(height: 20),
               FilledButton.icon(
@@ -371,14 +366,15 @@ class _CreateOrderSheetState extends ConsumerState<CreateOrderSheet> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save),
-                label: Text(_submitting
-                    ? 'Saving…'
-                    : 'Create ${widget.docType.toUpperCase()}'),
+                label: Text(
+                  _submitting
+                      ? 'Saving…'
+                      : 'Create ${widget.docType.toUpperCase()}',
+                ),
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed:
-                    _submitting ? null : () => Navigator.pop(context),
+                onPressed: _submitting ? null : () => Navigator.pop(context),
                 child: const Text('Cancel'),
               ),
             ],

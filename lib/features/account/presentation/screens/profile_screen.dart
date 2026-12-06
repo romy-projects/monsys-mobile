@@ -22,7 +22,8 @@ class ProfileScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => AppErrorState(
           message: 'Failed to load your profile',
-          onRetry: () => ref.read(currentUserProvider.notifier).refreshFromApi(),
+          onRetry: () =>
+              ref.read(currentUserProvider.notifier).refreshFromApi(),
         ),
         data: (user) => RefreshIndicator(
           onRefresh: () =>
@@ -48,8 +49,8 @@ class ProfileScreen extends ConsumerWidget {
                 'Master Data → Users.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -80,16 +81,18 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(
               user.name.isEmpty ? 'Unknown user' : user.name,
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
               textAlign: TextAlign.center,
             ),
             if (user.email.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 user.email,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: scheme.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ],
             const SizedBox(height: 12),
@@ -135,33 +138,55 @@ class ProfileScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           children: [
-            _infoRow(context, Icons.badge_outlined, 'User ID',
-                user.id == null ? '—' : '#${user.id}'),
-            _infoRow(context, Icons.person_outline, 'Name',
-                user.name.isEmpty ? '—' : user.name),
-            _infoRow(context, Icons.email_outlined, 'Email',
-                user.email.isEmpty ? '—' : user.email),
+            _infoRow(
+              context,
+              Icons.badge_outlined,
+              'User ID',
+              user.id == null ? '—' : '#${user.id}',
+            ),
+            _infoRow(
+              context,
+              Icons.person_outline,
+              'Name',
+              user.name.isEmpty ? '—' : user.name,
+            ),
+            _infoRow(
+              context,
+              Icons.email_outlined,
+              'Email',
+              user.email.isEmpty ? '—' : user.email,
+            ),
             _infoRow(context, Icons.phone_outlined, 'Phone', user.phone ?? '—'),
             _infoRow(
-                context, Icons.verified_user_outlined, 'Role', user.roleLabel),
+              context,
+              Icons.verified_user_outlined,
+              'Role',
+              user.roleLabel,
+            ),
             _infoRow(context, Icons.public, 'Scope', user.scopeLabel),
             _infoRow(
-                context,
-                Icons.storefront_outlined,
-                'Branch',
-                user.branchName == null
-                    ? '—'
-                    : '${user.branchName}'
-                        '${user.branchCode != null ? ' (${user.branchCode})' : ''}'),
+              context,
+              Icons.storefront_outlined,
+              'Branch',
+              user.branchName == null
+                  ? '—'
+                  : '${user.branchName}'
+                        '${user.branchCode != null ? ' (${user.branchCode})' : ''}',
+            ),
             _infoRow(
-                context,
-                Icons.toggle_on_outlined,
-                'Status',
-                user.status == null
-                    ? (user.isActive ? 'Active' : 'Unknown')
-                    : user.status!),
-            _infoRow(context, Icons.password, 'Password updated',
-                passwordChanged),
+              context,
+              Icons.toggle_on_outlined,
+              'Status',
+              user.status == null
+                  ? (user.isActive ? 'Active' : 'Unknown')
+                  : user.status!,
+            ),
+            _infoRow(
+              context,
+              Icons.password,
+              'Password updated',
+              passwordChanged,
+            ),
           ],
         ),
       ),
@@ -169,7 +194,11 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _infoRow(
-      BuildContext context, IconData icon, String label, String value) {
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value,
+  ) {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -190,8 +219,9 @@ class ProfileScreen extends ConsumerWidget {
           Expanded(
             child: Text(
               value,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w500),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],
@@ -208,7 +238,10 @@ class ProfileScreen extends ConsumerWidget {
       (label: 'Manage users', granted: user.canManageUsers),
       (label: 'Read-only role', granted: user.isReadOnlyRole),
       (label: 'Super admin', granted: user.isSuperAdmin),
-      (label: 'Password rotation pending', granted: user.hasPendingPasswordRotation),
+      (
+        label: 'Password rotation pending',
+        granted: user.hasPendingPasswordRotation,
+      ),
     ];
 
     return Card(
@@ -219,8 +252,9 @@ class ProfileScreen extends ConsumerWidget {
           children: [
             Text(
               'Permissions',
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -236,7 +270,10 @@ class ProfileScreen extends ConsumerWidget {
                       size: 16,
                       color: permission.granted ? Colors.green : Colors.grey,
                     ),
-                    label: Text(permission.label, style: const TextStyle(fontSize: 12)),
+                    label: Text(
+                      permission.label,
+                      style: const TextStyle(fontSize: 12),
+                    ),
                     visualDensity: VisualDensity.compact,
                   ),
               ],

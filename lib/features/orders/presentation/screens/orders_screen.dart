@@ -58,7 +58,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   List<String> get _visibleDocTypes => _visibleDocTypesFor(_user);
 
-  String get _currentEndpoint => _endpoints[_docType] ?? ApiConstants.purchaseOrders;
+  String get _currentEndpoint =>
+      _endpoints[_docType] ?? ApiConstants.purchaseOrders;
 
   @override
   void initState() {
@@ -112,7 +113,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
       if (!mounted || requestId != _requestId) return;
       if (response.statusCode == 200) {
         final responseData = response.data;
-        final data = responseData is Map ? (responseData['data'] ?? responseData) : responseData;
+        final data = responseData is Map
+            ? (responseData['data'] ?? responseData)
+            : responseData;
         setState(() {
           _orders = data is List ? data : [];
           _isLoading = false;
@@ -159,8 +162,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
           order['destination_branch']?['name'],
           order['transportir_name'],
         ];
-        return haystacks
-            .any((f) => (f ?? '').toString().toLowerCase().contains(query));
+        return haystacks.any(
+          (f) => (f ?? '').toString().toLowerCase().contains(query),
+        );
       }).toList();
     });
   }
@@ -182,9 +186,11 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(action.label),
-          content: Text(action.destructive
-              ? 'Are you sure you want to cancel this order?'
-              : 'Are you sure you want to ${action.label.toLowerCase()} this order?'),
+          content: Text(
+            action.destructive
+                ? 'Are you sure you want to cancel this order?'
+                : 'Are you sure you want to ${action.label.toLowerCase()} this order?',
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -204,7 +210,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     }
 
     try {
-      final response = await ref.read(apiServiceProvider).post(
+      final response = await ref
+          .read(apiServiceProvider)
+          .post(
             '$_currentEndpoint/${order['id']}/${action.suffix}',
             data: body,
           );
@@ -214,10 +222,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
             ? data['message'].toString()
             : '${action.label} successful';
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.green,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: Colors.green),
+        );
         _loadOrders();
       } else {
         _showActionError(action, null);
@@ -225,10 +232,11 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     } on DioException catch (e) {
       final data = e.response?.data;
       _showActionError(
-          action,
-          data is Map && data['message'] is String
-              ? data['message'] as String
-              : null);
+        action,
+        data is Map && data['message'] is String
+            ? data['message'] as String
+            : null,
+      );
     } catch (_) {
       _showActionError(action, null);
     }
@@ -236,16 +244,19 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   void _showActionError(_OrderAction action, String? message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message ?? 'Failed to ${action.label.toLowerCase()}'),
-      backgroundColor: Colors.red,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message ?? 'Failed to ${action.label.toLowerCase()}'),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
 
   /// `receive` requires a payload: quantity_received + received_date (today).
   Future<Map<String, dynamic>?> _promptReceiveDetails(Map order) async {
-    final qtyController =
-        TextEditingController(text: '${order['quantity_ordered'] ?? 0}');
+    final qtyController = TextEditingController(
+      text: '${order['quantity_ordered'] ?? 0}',
+    );
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -259,8 +270,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
             TextField(
               controller: qtyController,
               keyboardType: TextInputType.number,
-              decoration:
-                  const InputDecoration(labelText: 'Quantity received'),
+              decoration: const InputDecoration(labelText: 'Quantity received'),
             ),
             const SizedBox(height: 8),
             Text(
@@ -280,7 +290,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               if (qty == null || qty < 0) return;
               Navigator.pop(ctx, <String, dynamic>{
                 'quantity_received': qty,
-                'received_date': DateFormat('yyyy-MM-dd').format(DateTime.now()),
+                'received_date': DateFormat(
+                  'yyyy-MM-dd',
+                ).format(DateTime.now()),
               });
             },
             child: const Text('Confirm'),
@@ -333,7 +345,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 
   // ── Order creation ───────────────────────────────────────────
 
-  bool get _canCreatePo => _docType == 'po' && !_user.isHqRole && !_user.isReadOnlyRole;
+  bool get _canCreatePo =>
+      _docType == 'po' && !_user.isHqRole && !_user.isReadOnlyRole;
 
   bool get _canCreateHqOrder =>
       _user.isHqRole && (_docType == 'so' || _docType == 'lo');
@@ -342,11 +355,14 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     final created = await CreatePoSheet.show(context);
     if (created == null) return;
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(
-          'Purchase Order ${created['do_number'] ?? ''} created successfully'),
-      backgroundColor: Colors.green,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Purchase Order ${created['do_number'] ?? ''} created successfully',
+        ),
+        backgroundColor: Colors.green,
+      ),
+    );
     _loadOrders();
   }
 
@@ -355,11 +371,14 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     if (created == null) return;
     if (!mounted) return;
     final label = OrderDocument.docTypeLabel(_docType);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(
-          '$label ${created['do_number'] ?? ''} created successfully'),
-      backgroundColor: Colors.green,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '$label ${created['do_number'] ?? ''} created successfully',
+        ),
+        backgroundColor: Colors.green,
+      ),
+    );
     _loadOrders();
   }
 
@@ -412,28 +431,25 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                   child: _isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : _errorMessage != null
-                          ? AppErrorState(
-                              message: _errorMessage!,
-                              onRetry: _loadOrders,
-                            )
-                          : _filteredOrders.isEmpty
-                              ? const AppEmptyState(
-                                  message: 'No orders found',
-                                  subtitle:
-                                      'Try adjusting your search or filters',
-                                  icon: Icons.receipt_long,
-                                )
-                              : RefreshIndicator(
-                                  onRefresh: _loadOrders,
-                                  child: ListView.builder(
-                                    padding: const EdgeInsets.fromLTRB(
-                                        16, 4, 16, 96),
-                                    itemCount: _filteredOrders.length,
-                                    itemBuilder: (context, index) =>
-                                        _buildOrderCard(
-                                            _filteredOrders[index]),
-                                  ),
-                                ),
+                      ? AppErrorState(
+                          message: _errorMessage!,
+                          onRetry: _loadOrders,
+                        )
+                      : _filteredOrders.isEmpty
+                      ? const AppEmptyState(
+                          message: 'No orders found',
+                          subtitle: 'Try adjusting your search or filters',
+                          icon: Icons.receipt_long,
+                        )
+                      : RefreshIndicator(
+                          onRefresh: _loadOrders,
+                          child: ListView.builder(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                            itemCount: _filteredOrders.length,
+                            itemBuilder: (context, index) =>
+                                _buildOrderCard(_filteredOrders[index]),
+                          ),
+                        ),
                 ),
               ],
             ),
@@ -462,8 +478,10 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                     )
                   : null,
               isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 10,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -479,9 +497,11 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(status == 'all'
-                          ? 'All'
-                          : OrderDocument.statusLabel(status)),
+                      label: Text(
+                        status == 'all'
+                            ? 'All'
+                            : OrderDocument.statusLabel(status),
+                      ),
                       selected: _statusFilter == status,
                       onSelected: (_) {
                         setState(() => _statusFilter = status);
@@ -516,10 +536,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                   Expanded(
                     child: Text(
                       '${order['do_number'] ?? 'N/A'}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   StatusBadge(status: status),
@@ -569,8 +588,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
   }
 
   Widget _shipmentChip(Map order) {
-    final label =
-        OrderDocument.shipmentStatusLabel(order['shipment_status']?.toString());
+    final label = OrderDocument.shipmentStatusLabel(
+      order['shipment_status']?.toString(),
+    );
     if (label.isEmpty) return const SizedBox.shrink();
     final transportir = order['transportir_name']?.toString();
     return Row(
@@ -598,7 +618,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
     }
     if ((counterparty ?? '').isNotEmpty) {
       return OrderDocument.counterpartyLabel(
-          order['counterparty_type']?.toString(), counterparty);
+        order['counterparty_type']?.toString(),
+        counterparty,
+      );
     }
     return '—';
   }
@@ -644,10 +666,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                     child: Text(
                       '${OrderDocument.docTypeLabel(_docType)} '
                       '${order['do_number'] ?? ''}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(fontWeight: FontWeight.bold),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   StatusBadge(status: (order['status'] ?? '').toString()),
@@ -658,10 +679,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               const SizedBox(height: 20),
               Text(
                 'Actions',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
               _buildActionButtons(order),
@@ -681,75 +701,130 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _detailRow(Icons.description, 'Document',
-                OrderDocument.docTypeLabel(_docType)),
+            _detailRow(
+              Icons.description,
+              'Document',
+              OrderDocument.docTypeLabel(_docType),
+            ),
             if ((order['counterparty_name'] ?? '').toString().isNotEmpty)
               _detailRow(
-                  Icons.handshake,
-                  'Counterparty',
-                  OrderDocument.counterpartyLabel(
-                      order['counterparty_type']?.toString(),
-                      order['counterparty_name']?.toString())),
+                Icons.handshake,
+                'Counterparty',
+                OrderDocument.counterpartyLabel(
+                  order['counterparty_type']?.toString(),
+                  order['counterparty_name']?.toString(),
+                ),
+              ),
             if ((order['origin_branch']?['name'] ?? '').toString().isNotEmpty)
-              _detailRow(Icons.north_east, 'From',
-                  order['origin_branch']?['name']?.toString() ?? '—'),
+              _detailRow(
+                Icons.north_east,
+                'From',
+                order['origin_branch']?['name']?.toString() ?? '—',
+              ),
             if ((order['destination_branch']?['name'] ?? '')
                 .toString()
                 .isNotEmpty)
-              _detailRow(Icons.south_west, 'To',
-                  order['destination_branch']?['name']?.toString() ?? '—'),
-            _detailRow(Icons.propane_tank, 'Cylinder',
-                '${order['cylinder_type'] ?? '—'}'),
+              _detailRow(
+                Icons.south_west,
+                'To',
+                order['destination_branch']?['name']?.toString() ?? '—',
+              ),
             _detailRow(
-                Icons.inventory_2,
-                'Quantity',
-                'Ordered ${order['quantity_ordered'] ?? '—'}'
-                '${order['quantity_received'] != null ? ' / Received ${order['quantity_received']}' : ''}'),
+              Icons.propane_tank,
+              'Cylinder',
+              '${order['cylinder_type'] ?? '—'}',
+            ),
+            _detailRow(
+              Icons.inventory_2,
+              'Quantity',
+              'Ordered ${order['quantity_ordered'] ?? '—'}'
+                  '${order['quantity_received'] != null ? ' / Received ${order['quantity_received']}' : ''}',
+            ),
             if ((order['so_number'] ?? '').toString().isNotEmpty)
               _detailRow(
-                  Icons.link, 'SO Ref', order['so_number']?.toString() ?? '—'),
+                Icons.link,
+                'SO Ref',
+                order['so_number']?.toString() ?? '—',
+              ),
             if ((order['po_number'] ?? '').toString().isNotEmpty)
               _detailRow(
-                  Icons.link, 'PO Ref', order['po_number']?.toString() ?? '—'),
+                Icons.link,
+                'PO Ref',
+                order['po_number']?.toString() ?? '—',
+              ),
             if ((order['container_number'] ?? '').toString().isNotEmpty)
-              _detailRow(Icons.inventory, 'Container',
-                  order['container_number']?.toString() ?? '—'),
-            _detailRow(Icons.calendar_today, 'Order date',
-                _fmtDate(order['order_date']?.toString())),
+              _detailRow(
+                Icons.inventory,
+                'Container',
+                order['container_number']?.toString() ?? '—',
+              ),
+            _detailRow(
+              Icons.calendar_today,
+              'Order date',
+              _fmtDate(order['order_date']?.toString()),
+            ),
             if (order['eta'] != null)
               _detailRow(
-                  Icons.schedule, 'ETA', _fmtDate(order['eta']?.toString())),
+                Icons.schedule,
+                'ETA',
+                _fmtDate(order['eta']?.toString()),
+              ),
             if (order['loading_date'] != null)
-              _detailRow(Icons.event, 'Loading date',
-                  _fmtDate(order['loading_date']?.toString())),
+              _detailRow(
+                Icons.event,
+                'Loading date',
+                _fmtDate(order['loading_date']?.toString()),
+              ),
             if (order['received_date'] != null)
-              _detailRow(Icons.event_available, 'Received date',
-                  _fmtDate(order['received_date']?.toString())),
+              _detailRow(
+                Icons.event_available,
+                'Received date',
+                _fmtDate(order['received_date']?.toString()),
+              ),
             if ((shipmentStatus ?? '').isNotEmpty) ...[
-              _detailRow(Icons.local_shipping, 'Shipment',
-                  OrderDocument.shipmentStatusLabel(shipmentStatus)),
+              _detailRow(
+                Icons.local_shipping,
+                'Shipment',
+                OrderDocument.shipmentStatusLabel(shipmentStatus),
+              ),
               if ((order['transportir_name'] ?? '').toString().isNotEmpty)
-                _detailRow(Icons.person, 'Transportir',
-                    order['transportir_name']?.toString() ?? '—'),
+                _detailRow(
+                  Icons.person,
+                  'Transportir',
+                  order['transportir_name']?.toString() ?? '—',
+                ),
             ],
             if (expedition is Map)
-              _detailRow(Icons.directions_boat, 'Expedition',
-                  expedition['name']?.toString() ?? '—'),
+              _detailRow(
+                Icons.directions_boat,
+                'Expedition',
+                expedition['name']?.toString() ?? '—',
+              ),
             if (vehicle is Map)
               _detailRow(
-                  Icons.directions_car,
-                  'Vehicle',
-                  '${vehicle['plate_number'] ?? '—'}'
-                  '${(vehicle['driver_name'] ?? '').toString().isNotEmpty ? ' (${vehicle['driver_name']})' : ''}'),
+                Icons.directions_car,
+                'Vehicle',
+                '${vehicle['plate_number'] ?? '—'}'
+                    '${(vehicle['driver_name'] ?? '').toString().isNotEmpty ? ' (${vehicle['driver_name']})' : ''}',
+              ),
             if ((order['requested_by'] ?? '').toString().isNotEmpty)
-              _detailRow(Icons.person_outline, 'Requested by',
-                  order['requested_by']?.toString() ?? '—'),
+              _detailRow(
+                Icons.person_outline,
+                'Requested by',
+                order['requested_by']?.toString() ?? '—',
+              ),
             if ((order['approved_by'] ?? '').toString().isNotEmpty)
-              _detailRow(Icons.how_to_reg, 'Approved by',
-                  order['approved_by']?.toString() ?? '—'),
+              _detailRow(
+                Icons.how_to_reg,
+                'Approved by',
+                order['approved_by']?.toString() ?? '—',
+              ),
             if ((order['notes'] ?? '').toString().isNotEmpty)
               _detailRow(
-                  Icons.notes, 'Notes', order['notes']?.toString() ?? '—'),
+                Icons.notes,
+                'Notes',
+                order['notes']?.toString() ?? '—',
+              ),
           ],
         ),
       ),
@@ -768,19 +843,17 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
             width: 110,
             child: Text(
               label,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: Theme.of(context).hintColor),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).hintColor,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w500),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
         ],

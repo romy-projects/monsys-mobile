@@ -24,6 +24,39 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   static const _appVersion = '1.0.0';
 
   bool _busy = false;
+  bool _rememberMe = true;
+  bool _rememberMeLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRememberMe();
+  }
+
+  Future<void> _loadRememberMe() async {
+    final storage = ref.read(authStorageProvider);
+    final preference = await storage.getRememberMePreference();
+    if (!mounted) return;
+    setState(() {
+      _rememberMe = preference ?? true;
+      _rememberMeLoaded = true;
+    });
+  }
+
+  Future<void> _setRememberMe(bool value) async {
+    await ref.read(authStorageProvider).setRememberMe(value);
+    if (!mounted) return;
+    setState(() => _rememberMe = value);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          value
+              ? 'This device will remember your secure session.'
+              : 'You will sign in again after closing the app.',
+        ),
+      ),
+    );
+  }
 
   Future<void> _refreshProfile() async {
     await ref.read(currentUserProvider.notifier).refreshFromApi();
@@ -110,6 +143,17 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 'Current password and new password (min 8 characters)',
                 onTap: () => context.push('/change-password'),
               ),
+              if (_rememberMeLoaded)
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: _rememberMe,
+                  onChanged: _busy ? null : _setRememberMe,
+                  title: const Text('Remember me on this device'),
+                  subtitle: const Text(
+                    'Stores only the secure session, never your password.',
+                  ),
+                  secondary: const Icon(Icons.save_outlined),
+                ),
               const SizedBox(height: 20),
               _sectionHeader('Workspace'),
               _tile(
@@ -157,11 +201,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               ],
               const SizedBox(height: 20),
               _sectionHeader('About'),
-              _tile(
-                Icons.info_outline,
-                'App version',
-                _appVersion,
-              ),
+              _tile(Icons.info_outline, 'App version', _appVersion),
               _tile(
                 Icons.logout,
                 _busy ? 'Signing out…' : 'Logout',
@@ -206,8 +246,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     children: [
                       Text(
                         user.name.isEmpty ? 'Unknown user' : user.name,
-                        style: theme.textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       if (user.email.isNotEmpty)
                         Text(
@@ -240,8 +281,11 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Icon(Icons.phone_outlined,
-                      size: 16, color: scheme.onSurfaceVariant),
+                  Icon(
+                    Icons.phone_outlined,
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 6),
                   Text(user.phone!, style: theme.textTheme.bodySmall),
                 ],
@@ -308,10 +352,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       child: Text(
         label.toUpperCase(),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              letterSpacing: 0.8,
-              fontWeight: FontWeight.w700,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
+          letterSpacing: 0.8,
+          fontWeight: FontWeight.w700,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

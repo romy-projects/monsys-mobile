@@ -56,8 +56,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
     final userJson = await ref.read(authStorageProvider).getUser();
     if (!mounted) return;
     setState(() {
-      _canViewFinance =
-          UserAccount.fromJsonString(userJson ?? '').canViewFinance;
+      _canViewFinance = UserAccount.fromJsonString(
+        userJson ?? '',
+      ).canViewFinance;
       _tabController = TabController(
         length: _canViewFinance ? 2 : 1,
         vsync: this,
@@ -107,7 +108,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
         _failInvoices('Failed to load invoices');
       }
     } on DioException catch (e) {
-      _failInvoices(_messageFrom(e.response?.data) ?? 'Failed to load invoices');
+      _failInvoices(
+        _messageFrom(e.response?.data) ?? 'Failed to load invoices',
+      );
     } catch (_) {
       _failInvoices('Failed to load invoices');
     }
@@ -128,8 +131,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
       _payablesError = null;
     });
     try {
-      final response =
-          await ref.read(apiServiceProvider).get(ApiConstants.payables);
+      final response = await ref
+          .read(apiServiceProvider)
+          .get(ApiConstants.payables);
       if (response.statusCode == 200) {
         final data = response.data is Map ? response.data['data'] : null;
         if (!mounted) return;
@@ -141,7 +145,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
         _failPayables('Failed to load payables');
       }
     } on DioException catch (e) {
-      _failPayables(_messageFrom(e.response?.data) ?? 'Failed to load payables');
+      _failPayables(
+        _messageFrom(e.response?.data) ?? 'Failed to load payables',
+      );
     } catch (_) {
       _failPayables('Failed to load payables');
     }
@@ -186,10 +192,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
           : Column(
               children: [
                 AppSegmentedTabs(
-                  labels: [
-                    'Invoices',
-                    if (_canViewFinance) 'Payables',
-                  ],
+                  labels: ['Invoices', if (_canViewFinance) 'Payables'],
                   selectedIndex: controller.index,
                   onChanged: (index) => controller.animateTo(index),
                 ),
@@ -210,8 +213,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border(
-          bottom: BorderSide(
-              color: Theme.of(context).dividerColor, width: 0.5),
+          bottom: BorderSide(color: Theme.of(context).dividerColor, width: 0.5),
         ),
       ),
       child: SizedBox(
@@ -267,8 +269,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: _invoices.length,
-        itemBuilder: (context, index) =>
-            _buildInvoiceCard(_invoices[index]),
+        itemBuilder: (context, index) => _buildInvoiceCard(_invoices[index]),
       ),
     );
   }
@@ -291,10 +292,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                   Expanded(
                     child: Text(
                       invoice['invoice_number']?.toString() ?? 'N/A',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   StatusBadge(status: status),
@@ -311,8 +311,8 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                 '${invoice['cylinder_type'] ?? '—'} × ${invoice['quantity'] ?? 0}'
                 '  •  Due ${_fmtDate(invoice['due_date']?.toString())}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 8),
               Row(
@@ -326,9 +326,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                   Text(
                     balance > 0 ? 'Balance ${_fmtMoney(balance)}' : 'Settled',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: balance > 0 ? Colors.red : Colors.green,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: balance > 0 ? Colors.red : Colors.green,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -360,10 +360,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                   Expanded(
                     child: Text(
                       'Invoice ${invoice['invoice_number'] ?? ''}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.bold),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   StatusBadge(status: status),
@@ -379,9 +378,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                 const SizedBox(height: 4),
                 Text(
                   invoice['notes'].toString(),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontStyle: FontStyle.italic,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
                 ),
               ],
               const SizedBox(height: 16),
@@ -411,7 +410,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                     label: const Text('Record Payment'),
                   ),
                 ),
-              if (status == 'paid' || status == 'cancelled' || status == 'draft')
+              if (status == 'paid' ||
+                  status == 'cancelled' ||
+                  status == 'draft')
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: SizedBox(
@@ -434,19 +435,25 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
 
   Future<void> _issueInvoice(Map invoice) async {
     try {
-      final response = await ref.read(apiServiceProvider).post(
+      final response = await ref
+          .read(apiServiceProvider)
+          .post(
             '${ApiConstants.invoices}/${invoice['id']}${ApiConstants.actionIssue}',
           );
       if (response.statusCode == 200 || response.statusCode == 201) {
         _showSnack(_messageFrom(response.data) ?? 'Invoice issued.');
         _loadInvoices();
       } else {
-        _showSnack(_messageFrom(response.data) ?? 'Failed to issue invoice',
-            error: true);
+        _showSnack(
+          _messageFrom(response.data) ?? 'Failed to issue invoice',
+          error: true,
+        );
       }
     } on DioException catch (e) {
-      _showSnack(_messageFrom(e.response?.data) ?? 'Failed to issue invoice',
-          error: true);
+      _showSnack(
+        _messageFrom(e.response?.data) ?? 'Failed to issue invoice',
+        error: true,
+      );
     } catch (_) {
       _showSnack('Failed to issue invoice', error: true);
     }
@@ -455,7 +462,8 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
   Future<void> _showInvoicePayDialog(Map invoice) async {
     final balance = num.tryParse('${invoice['balance'] ?? 0}') ?? 0;
     final amountController = TextEditingController(
-        text: balance > 0 ? balance.toStringAsFixed(0) : '');
+      text: balance > 0 ? balance.toStringAsFixed(0) : '',
+    );
     final amount = await showDialog<num>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -468,8 +476,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
             TextField(
               controller: amountController,
               keyboardType: TextInputType.number,
-              decoration:
-                  const InputDecoration(labelText: 'Amount (Rp), min 1'),
+              decoration: const InputDecoration(
+                labelText: 'Amount (Rp), min 1',
+              ),
             ),
           ],
         ),
@@ -493,7 +502,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
     if (amount == null) return;
 
     try {
-      final response = await ref.read(apiServiceProvider).post(
+      final response = await ref
+          .read(apiServiceProvider)
+          .post(
             '${ApiConstants.invoices}/${invoice['id']}${ApiConstants.actionPay}',
             data: {'amount': amount},
           );
@@ -501,12 +512,16 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
         _showSnack(_messageFrom(response.data) ?? 'Payment recorded.');
         _loadInvoices();
       } else {
-        _showSnack(_messageFrom(response.data) ?? 'Failed to record payment',
-            error: true);
+        _showSnack(
+          _messageFrom(response.data) ?? 'Failed to record payment',
+          error: true,
+        );
       }
     } on DioException catch (e) {
-      _showSnack(_messageFrom(e.response?.data) ?? 'Failed to record payment',
-          error: true);
+      _showSnack(
+        _messageFrom(e.response?.data) ?? 'Failed to record payment',
+        error: true,
+      );
     } catch (_) {
       _showSnack('Failed to record payment', error: true);
     }
@@ -558,10 +573,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                 Expanded(
                   child: Text(
                     transportirName,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 StatusBadge(status: status),
@@ -586,9 +600,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
                 Text(
                   balance > 0 ? 'Balance ${_fmtMoney(balance)}' : 'Settled',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: balance > 0 ? Colors.red : Colors.green,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: balance > 0 ? Colors.red : Colors.green,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -598,8 +612,8 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
               '  •  Due ${_fmtDate(payable['due_date']?.toString())}'
               '${deliveryOrder is Map ? '  •  ${deliveryOrder['do_number'] ?? ''}' : ''}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             if (status == 'pending') ...[
               const SizedBox(height: 12),
@@ -621,7 +635,8 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
   Future<void> _showPayablePayDialog(Map payable) async {
     final balance = num.tryParse('${payable['balance'] ?? 0}') ?? 0;
     final amountController = TextEditingController(
-        text: balance > 0 ? balance.toStringAsFixed(0) : '0');
+      text: balance > 0 ? balance.toStringAsFixed(0) : '0',
+    );
     final paidAmount = await showDialog<num>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -634,8 +649,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
             TextField(
               controller: amountController,
               keyboardType: TextInputType.number,
-              decoration:
-                  const InputDecoration(labelText: 'Paid amount (Rp)'),
+              decoration: const InputDecoration(labelText: 'Paid amount (Rp)'),
             ),
           ],
         ),
@@ -659,7 +673,9 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
     if (paidAmount == null) return;
 
     try {
-      final response = await ref.read(apiServiceProvider).post(
+      final response = await ref
+          .read(apiServiceProvider)
+          .post(
             '${ApiConstants.payables}/${payable['id']}${ApiConstants.actionPay}',
             data: {'paid_amount': paidAmount},
           );
@@ -667,12 +683,16 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
         _showSnack(_messageFrom(response.data) ?? 'Payment recorded.');
         _loadPayables();
       } else {
-        _showSnack(_messageFrom(response.data) ?? 'Failed to record payment',
-            error: true);
+        _showSnack(
+          _messageFrom(response.data) ?? 'Failed to record payment',
+          error: true,
+        );
       }
     } on DioException catch (e) {
-      _showSnack(_messageFrom(e.response?.data) ?? 'Failed to record payment',
-          error: true);
+      _showSnack(
+        _messageFrom(e.response?.data) ?? 'Failed to record payment',
+        error: true,
+      );
     } catch (_) {
       _showSnack('Failed to record payment', error: true);
     }
@@ -682,10 +702,12 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen>
 
   void _showSnack(String message, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: error ? Colors.red : Colors.green,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? Colors.red : Colors.green,
+      ),
+    );
   }
 
   String? _messageFrom(Object? data) {

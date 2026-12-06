@@ -19,14 +19,46 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   String? _errorMessage;
 
   final List<Map<String, dynamic>> _reportTypes = [
-    {'name': 'Profit & Loss', 'endpoint': ApiConstants.reportsProfitLoss, 'icon': Icons.show_chart},
-    {'name': 'Stock Summary', 'endpoint': ApiConstants.reportsStockSummary, 'icon': Icons.inventory},
-    {'name': 'Shipment Tracking', 'endpoint': ApiConstants.reportsShipmentTracking, 'icon': Icons.local_shipping},
-    {'name': 'Sales Period', 'endpoint': ApiConstants.reportsSalesPeriod, 'icon': Icons.date_range},
-    {'name': 'Branch Ranking', 'endpoint': ApiConstants.reportsBranchRanking, 'icon': Icons.leaderboard},
-    {'name': 'Stock Audit', 'endpoint': ApiConstants.reportsStockAudit, 'icon': Icons.assignment},
-    {'name': 'HPP Report', 'endpoint': ApiConstants.reportsHpp, 'icon': Icons.calculate},
-    {'name': 'Receivables Aging', 'endpoint': ApiConstants.reportsReceivablesAging, 'icon': Icons.account_balance},
+    {
+      'name': 'Profit & Loss',
+      'endpoint': ApiConstants.reportsProfitLoss,
+      'icon': Icons.show_chart,
+    },
+    {
+      'name': 'Stock Summary',
+      'endpoint': ApiConstants.reportsStockSummary,
+      'icon': Icons.inventory,
+    },
+    {
+      'name': 'Shipment Tracking',
+      'endpoint': ApiConstants.reportsShipmentTracking,
+      'icon': Icons.local_shipping,
+    },
+    {
+      'name': 'Sales Period',
+      'endpoint': ApiConstants.reportsSalesPeriod,
+      'icon': Icons.date_range,
+    },
+    {
+      'name': 'Branch Ranking',
+      'endpoint': ApiConstants.reportsBranchRanking,
+      'icon': Icons.leaderboard,
+    },
+    {
+      'name': 'Stock Audit',
+      'endpoint': ApiConstants.reportsStockAudit,
+      'icon': Icons.assignment,
+    },
+    {
+      'name': 'HPP Report',
+      'endpoint': ApiConstants.reportsHpp,
+      'icon': Icons.calculate,
+    },
+    {
+      'name': 'Receivables Aging',
+      'endpoint': ApiConstants.reportsReceivablesAging,
+      'icon': Icons.account_balance,
+    },
   ];
 
   @override
@@ -70,10 +102,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
                       selected: isSelected,
-                      avatar: Icon(
-                        report['icon'] as IconData,
-                        size: 16,
-                      ),
+                      avatar: Icon(report['icon'] as IconData, size: 16),
                       label: Text(report['name'] as String),
                       onSelected: (selected) {
                         setState(() {
@@ -87,7 +116,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       selectedColor: theme.colorScheme.primaryContainer,
                       labelStyle: TextStyle(
                         fontSize: 13,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.normal,
                         color: isSelected
                             ? theme.colorScheme.onPrimaryContainer
                             : theme.colorScheme.onSurfaceVariant,
@@ -100,9 +131,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ),
 
           // Report content
-          Expanded(
-            child: _buildContent(),
-          ),
+          Expanded(child: _buildContent()),
         ],
       ),
     );
@@ -114,10 +143,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     }
 
     if (_errorMessage != null) {
-      return AppErrorState(
-        message: _errorMessage!,
-        onRetry: _loadReport,
-      );
+      return AppErrorState(message: _errorMessage!, onRetry: _loadReport);
     }
 
     if (_reportData == null) {
@@ -139,30 +165,41 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         children: [
           const ShimmerLoading(width: 200, height: 24, borderRadius: 4),
           const SizedBox(height: 24),
-          ...List.generate(3, (index) => const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: Card(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    ShimmerLoading(width: 40, height: 40, borderRadius: 20),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ShimmerLoading(width: 120, height: 14, borderRadius: 4),
-                          SizedBox(height: 8),
-                          ShimmerLoading(width: 80, height: 20, borderRadius: 4),
-                        ],
+          ...List.generate(
+            3,
+            (index) => const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      ShimmerLoading(width: 40, height: 40, borderRadius: 20),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ShimmerLoading(
+                              width: 120,
+                              height: 14,
+                              borderRadius: 4,
+                            ),
+                            SizedBox(height: 8),
+                            ShimmerLoading(
+                              width: 80,
+                              height: 20,
+                              borderRadius: 4,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          )),
+          ),
         ],
       ),
     );
@@ -222,7 +259,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     }
   }
 
-  Widget _buildSummaryCard(String title, String value, Color color, {IconData? icon}) {
+  Widget _buildSummaryCard(
+    String title,
+    String value,
+    Color color, {
+    IconData? icon,
+  }) {
     final theme = Theme.of(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -275,26 +317,49 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Profit & Loss Report', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            )),
+            Text(
+              'Profit & Loss Report',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 24),
-            _buildSummaryCard('Total Revenue', 'Rp ${_formatNumber(_reportData?['total_revenue'])}', Colors.green, icon: Icons.trending_up),
-            _buildSummaryCard('Total Expenses', 'Rp ${_formatNumber(_reportData?['total_expenses'])}', Colors.red, icon: Icons.trending_down),
-            _buildSummaryCard('Net Profit', 'Rp ${_formatNumber(_reportData?['net_profit'])}', Colors.blue, icon: Icons.account_balance_wallet),
+            _buildSummaryCard(
+              'Total Revenue',
+              'Rp ${_formatNumber(_reportData?['total_revenue'])}',
+              Colors.green,
+              icon: Icons.trending_up,
+            ),
+            _buildSummaryCard(
+              'Total Expenses',
+              'Rp ${_formatNumber(_reportData?['total_expenses'])}',
+              Colors.red,
+              icon: Icons.trending_down,
+            ),
+            _buildSummaryCard(
+              'Net Profit',
+              'Rp ${_formatNumber(_reportData?['net_profit'])}',
+              Colors.blue,
+              icon: Icons.account_balance_wallet,
+            ),
             if (_reportData?['details'] is List) ...[
               const SizedBox(height: 24),
-              Text('Details', style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              )),
+              Text(
+                'Details',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 12),
-              ...(_reportData!['details'] as List).map((item) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  title: Text(item['description'] ?? ''),
-                  trailing: Text('Rp ${_formatNumber(item['amount'])}'),
+              ...(_reportData!['details'] as List).map(
+                (item) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    title: Text(item['description'] ?? ''),
+                    trailing: Text('Rp ${_formatNumber(item['amount'])}'),
+                  ),
                 ),
-              )),
+              ),
             ],
           ],
         ),
@@ -312,9 +377,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Stock Summary Report', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            )),
+            Text(
+              'Stock Summary Report',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
             if (_reportData?['total_items'] != null) ...[
               const SizedBox(height: 8),
               Text(
@@ -326,42 +394,51 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ],
             const SizedBox(height: 24),
             if (items != null && items.isNotEmpty)
-              ...items.map((item) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
+              ...items.map(
+                (item) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.blue.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.inventory_2, color: Colors.blue),
                     ),
-                    child: const Icon(Icons.inventory_2, color: Colors.blue),
-                  ),
-                  title: Text(item['cylinder_type'] ?? 'N/A',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text('Branch: ${item['branch']?['name'] ?? 'N/A'}'),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${item['quantity'] ?? 0}',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.primary,
+                    title: Text(
+                      item['cylinder_type'] ?? 'N/A',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      'Branch: ${item['branch']?['name'] ?? 'N/A'}',
+                    ),
+                    trailing: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${item['quantity'] ?? 0}',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
                         ),
-                      ),
-                      Text(
-                        'units',
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        Text(
+                          'units',
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ))
+              )
             else
               const AppEmptyState(message: 'No stock items found'),
           ],
@@ -380,45 +457,59 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Shipment Tracking', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            )),
+            Text(
+              'Shipment Tracking',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 24),
             if (shipments != null && shipments.isNotEmpty)
-              ...shipments.map((shipment) => Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(Icons.local_shipping,
-                            color: _getShipmentStatusColor(shipment['status'] ?? ''),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'DO #${shipment['do_number'] ?? 'N/A'}',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
+              ...shipments.map(
+                (shipment) => Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.local_shipping,
+                              color: _getShipmentStatusColor(
+                                shipment['status'] ?? '',
+                              ),
                             ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'DO #${shipment['do_number'] ?? 'N/A'}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            StatusBadge(status: shipment['status'] ?? 'N/A'),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        if (shipment['origin'] != null)
+                          _buildInfoRow('From', shipment['origin']),
+                        if (shipment['destination'] != null)
+                          _buildInfoRow('To', shipment['destination']),
+                        if (shipment['order_date'] != null)
+                          _buildInfoRow(
+                            'Date',
+                            DateFormat(
+                              'dd MMM yyyy',
+                            ).format(DateTime.parse(shipment['order_date'])),
                           ),
-                          StatusBadge(status: shipment['status'] ?? 'N/A'),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      if (shipment['origin'] != null)
-                        _buildInfoRow('From', shipment['origin']),
-                      if (shipment['destination'] != null)
-                        _buildInfoRow('To', shipment['destination']),
-                      if (shipment['order_date'] != null)
-                        _buildInfoRow('Date', DateFormat('dd MMM yyyy').format(
-                          DateTime.parse(shipment['order_date']))),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ))
+              )
             else
               const AppEmptyState(
                 message: 'No shipments found',
@@ -440,9 +531,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Sales Period Report', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            )),
+            Text(
+              'Sales Period Report',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
             if (_reportData?['period'] != null) ...[
               Card(
@@ -459,20 +553,30 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ),
               const SizedBox(height: 16),
             ],
-            _buildSummaryCard('Total Sales', 'Rp ${_formatNumber(_reportData?['total_sales'])}', Colors.green, icon: Icons.shopping_cart),
+            _buildSummaryCard(
+              'Total Sales',
+              'Rp ${_formatNumber(_reportData?['total_sales'])}',
+              Colors.green,
+              icon: Icons.shopping_cart,
+            ),
             if (salesData != null && salesData.isNotEmpty) ...[
               const SizedBox(height: 24),
-              Text('Sales Breakdown', style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              )),
+              Text(
+                'Sales Breakdown',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 12),
-              ...salesData.map((sale) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  title: Text(sale['description'] ?? ''),
-                  trailing: Text('Rp ${_formatNumber(sale['amount'])}'),
+              ...salesData.map(
+                (sale) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    title: Text(sale['description'] ?? ''),
+                    trailing: Text('Rp ${_formatNumber(sale['amount'])}'),
+                  ),
                 ),
-              )),
+              ),
             ],
           ],
         ),
@@ -490,9 +594,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Branch Ranking', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            )),
+            Text(
+              'Branch Ranking',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 24),
             if (rankings != null && rankings.isNotEmpty)
               ...rankings.asMap().entries.map((entry) {
@@ -513,7 +620,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         ),
                       ),
                     ),
-                    title: Text(branch['name'] ?? 'N/A',
+                    title: Text(
+                      branch['name'] ?? 'N/A',
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text('Total: ${branch['total'] ?? 0}'),
@@ -545,43 +653,61 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Stock Audit Report', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            )),
+            Text(
+              'Stock Audit Report',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 24),
             if (auditItems != null && auditItems.isNotEmpty)
-              ...auditItems.map((item) => Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.assignment, color: Colors.blue),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(item['cylinder_type'] ?? 'N/A',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
+              ...auditItems.map(
+                (item) => Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.assignment, color: Colors.blue),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                item['cylinder_type'] ?? 'N/A',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
-                          ),
-                          if (item['status'] != null)
-                            StatusBadge(status: item['status']),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      _buildInfoRow('Branch', item['branch']?['name'] ?? 'N/A'),
-                      _buildInfoRow('System', '${item['system_qty'] ?? 0}'),
-                      _buildInfoRow('Physical', '${item['physical_qty'] ?? 0}'),
-                      if (item['difference'] != null)
-                        _buildInfoRow('Difference', item['difference'].toString(),
-                          valueColor: (item['difference'] as num) != 0 ? Colors.red : Colors.green,
+                            if (item['status'] != null)
+                              StatusBadge(status: item['status']),
+                          ],
                         ),
-                    ],
+                        const SizedBox(height: 8),
+                        _buildInfoRow(
+                          'Branch',
+                          item['branch']?['name'] ?? 'N/A',
+                        ),
+                        _buildInfoRow('System', '${item['system_qty'] ?? 0}'),
+                        _buildInfoRow(
+                          'Physical',
+                          '${item['physical_qty'] ?? 0}',
+                        ),
+                        if (item['difference'] != null)
+                          _buildInfoRow(
+                            'Difference',
+                            item['difference'].toString(),
+                            valueColor: (item['difference'] as num) != 0
+                                ? Colors.red
+                                : Colors.green,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ))
+              )
             else
               const AppEmptyState(
                 message: 'No audit data available',
@@ -603,29 +729,40 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('HPP Report', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            )),
+            Text(
+              'HPP Report',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
-            _buildSummaryCard('Total HPP', 'Rp ${_formatNumber(_reportData?['total_hpp'])}', Colors.indigo, icon: Icons.calculate),
+            _buildSummaryCard(
+              'Total HPP',
+              'Rp ${_formatNumber(_reportData?['total_hpp'])}',
+              Colors.indigo,
+              icon: Icons.calculate,
+            ),
             const SizedBox(height: 16),
             if (hppItems != null && hppItems.isNotEmpty)
-              ...hppItems.map((item) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  title: Text(item['cylinder_type'] ?? 'N/A',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text('Qty: ${item['quantity'] ?? 0}'),
-                  trailing: Text(
-                    'Rp ${_formatNumber(item['hpp'])}',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.indigo,
+              ...hppItems.map(
+                (item) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    title: Text(
+                      item['cylinder_type'] ?? 'N/A',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text('Qty: ${item['quantity'] ?? 0}'),
+                    trailing: Text(
+                      'Rp ${_formatNumber(item['hpp'])}',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.indigo,
+                      ),
                     ),
                   ),
                 ),
-              ))
+              )
             else
               const AppEmptyState(
                 message: 'No HPP data available',
@@ -647,47 +784,64 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Receivables Aging', style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            )),
+            Text(
+              'Receivables Aging',
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 16),
-            _buildSummaryCard('Total Receivables', 'Rp ${_formatNumber(_reportData?['total_receivables'])}', Colors.deepOrange, icon: Icons.account_balance),
+            _buildSummaryCard(
+              'Total Receivables',
+              'Rp ${_formatNumber(_reportData?['total_receivables'])}',
+              Colors.deepOrange,
+              icon: Icons.account_balance,
+            ),
             const SizedBox(height: 16),
             if (receivables != null && receivables.isNotEmpty)
-              ...receivables.map((item) => Card(
-                margin: const EdgeInsets.only(bottom: 8),
-                child: ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: _getAgingColor(item['aging_days'] ?? 0).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
+              ...receivables.map(
+                (item) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: _getAgingColor(
+                          item['aging_days'] ?? 0,
+                        ).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.account_balance,
+                        color: _getAgingColor(item['aging_days'] ?? 0),
+                      ),
                     ),
-                    child: Icon(Icons.account_balance, color: _getAgingColor(item['aging_days'] ?? 0)),
-                  ),
-                  title: Text(item['customer'] ?? 'N/A',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text('${item['aging_days'] ?? 0} days'),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        'Rp ${_formatNumber(item['amount'])}',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: _getAgingColor(item['aging_days'] ?? 0),
+                    title: Text(
+                      item['customer'] ?? 'N/A',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text('${item['aging_days'] ?? 0} days'),
+                    trailing: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          'Rp ${_formatNumber(item['amount'])}',
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: _getAgingColor(item['aging_days'] ?? 0),
+                              ),
                         ),
-                      ),
-                      Text(
-                        _getAgingLabel(item['aging_days'] ?? 0),
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                    ],
+                        Text(
+                          _getAgingLabel(item['aging_days'] ?? 0),
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ))
+              )
             else
               const AppEmptyState(
                 message: 'No receivables data',
@@ -707,9 +861,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         children: [
           Text(
             _reportTypes[_selectedReport]['name'],
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 24),
           Card(
@@ -753,10 +907,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           Expanded(
             child: Text(
               value,
-              style: TextStyle(
-                fontWeight: FontWeight.w500,
-                color: valueColor,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w500, color: valueColor),
             ),
           ),
         ],
@@ -766,11 +917,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   Color _getShipmentStatusColor(String status) {
     switch (status.toLowerCase()) {
-      case 'pending': return Colors.orange;
-      case 'in-transit': return Colors.purple;
-      case 'delivered': return Colors.green;
-      case 'cancelled': return Colors.red;
-      default: return Colors.grey;
+      case 'pending':
+        return Colors.orange;
+      case 'in-transit':
+        return Colors.purple;
+      case 'delivered':
+        return Colors.green;
+      case 'cancelled':
+        return Colors.red;
+      default:
+        return Colors.grey;
     }
   }
 

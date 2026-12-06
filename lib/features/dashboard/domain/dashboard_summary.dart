@@ -176,13 +176,13 @@ class DashboardSummary {
   }
 
   static List<DashboardSalesPoint> _salesChart(dynamic value) => [
-        for (final row in _list(value))
-          DashboardSalesPoint(
-            date: DateTime.tryParse(_str(row['date']) ?? ''),
-            revenue: _num(row['revenue']),
-            qty: _int(row['qty']),
-          ),
-      ];
+    for (final row in _list(value))
+      DashboardSalesPoint(
+        date: DateTime.tryParse(_str(row['date']) ?? ''),
+        revenue: _num(row['revenue']),
+        qty: _int(row['qty']),
+      ),
+  ];
 
   static double _num(dynamic value) {
     if (value is num) return value.toDouble();

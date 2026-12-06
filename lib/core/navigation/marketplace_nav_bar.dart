@@ -39,9 +39,7 @@ class MarketplaceNavBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.surface,
-        border: Border(
-          top: BorderSide(color: scheme.outlineVariant, width: 1),
-        ),
+        border: Border(top: BorderSide(color: scheme.outlineVariant, width: 1)),
       ),
       child: SafeArea(
         top: false,
@@ -118,8 +116,7 @@ class _NavBarItem extends StatelessWidget {
               style: theme.textTheme.labelSmall?.copyWith(
                 fontSize: 11,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color:
-                    selected ? scheme.onSurface : scheme.onSurfaceVariant,
+                color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
               ),
             ),
           ],

@@ -52,5 +52,5 @@ class CurrentUserNotifier extends AsyncNotifier<UserAccount> {
 
 final currentUserProvider =
     AsyncNotifierProvider<CurrentUserNotifier, UserAccount>(
-  CurrentUserNotifier.new,
-);
+      CurrentUserNotifier.new,
+    );

@@ -4,11 +4,7 @@ class StatusBadge extends StatelessWidget {
   final String status;
   final double fontSize;
 
-  const StatusBadge({
-    super.key,
-    required this.status,
-    this.fontSize = 11,
-  });
+  const StatusBadge({super.key, required this.status, this.fontSize = 11});
 
   @override
   Widget build(BuildContext context) {

@@ -32,15 +32,14 @@ class _MasterDataScreenState extends ConsumerState<MasterDataScreen> {
   UserAccount _user = const UserAccount();
 
   List<_Category> get _categories => [
-        const _Category('Branches', ApiConstants.branches),
-        const _Category('Transportirs', ApiConstants.transportirs),
-        const _Category('Expeditions', ApiConstants.expeditions),
-        const _Category('Prices', ApiConstants.pricesCurrent),
-        const _Category('Customers', ApiConstants.customers),
-        const _Category('Vehicles', ApiConstants.vehicles),
-        if (_user.canManageUsers)
-          const _Category('Users', ApiConstants.users),
-      ];
+    const _Category('Branches', ApiConstants.branches),
+    const _Category('Transportirs', ApiConstants.transportirs),
+    const _Category('Expeditions', ApiConstants.expeditions),
+    const _Category('Prices', ApiConstants.pricesCurrent),
+    const _Category('Customers', ApiConstants.customers),
+    const _Category('Vehicles', ApiConstants.vehicles),
+    if (_user.canManageUsers) const _Category('Users', ApiConstants.users),
+  ];
 
   int _selectedCategory = 0;
   List<dynamic> _items = [];
@@ -86,8 +85,10 @@ class _MasterDataScreenState extends ConsumerState<MasterDataScreen> {
         _fail('Failed to load ${_selectedLabel.toLowerCase()}');
       }
     } on DioException catch (e) {
-      _fail(_messageFrom(e.response?.data) ??
-          'Failed to load ${_selectedLabel.toLowerCase()}');
+      _fail(
+        _messageFrom(e.response?.data) ??
+            'Failed to load ${_selectedLabel.toLowerCase()}',
+      );
     } catch (_) {
       _fail('Failed to load ${_selectedLabel.toLowerCase()}');
     }
@@ -145,21 +146,21 @@ class _MasterDataScreenState extends ConsumerState<MasterDataScreen> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _errorMessage != null
-                    ? AppErrorState(message: _errorMessage!, onRetry: _loadData)
-                    : _items.isEmpty
-                        ? AppEmptyState(
-                            message: 'No ${_selectedLabel.toLowerCase()} found',
-                            icon: Icons.dataset_outlined,
-                          )
-                        : RefreshIndicator(
-                            onRefresh: _loadData,
-                            child: ListView.builder(
-                              padding: const EdgeInsets.all(16),
-                              itemCount: _items.length,
-                              itemBuilder: (context, index) =>
-                                  _buildCard(_items[index]),
-                            ),
-                          ),
+                ? AppErrorState(message: _errorMessage!, onRetry: _loadData)
+                : _items.isEmpty
+                ? AppEmptyState(
+                    message: 'No ${_selectedLabel.toLowerCase()} found',
+                    icon: Icons.dataset_outlined,
+                  )
+                : RefreshIndicator(
+                    onRefresh: _loadData,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: _items.length,
+                      itemBuilder: (context, index) =>
+                          _buildCard(_items[index]),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -172,8 +173,7 @@ class _MasterDataScreenState extends ConsumerState<MasterDataScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border(
-          bottom: BorderSide(
-              color: Theme.of(context).dividerColor, width: 0.5),
+          bottom: BorderSide(color: Theme.of(context).dividerColor, width: 0.5),
         ),
       ),
       child: SizedBox(
@@ -228,10 +228,14 @@ class _MasterDataScreenState extends ConsumerState<MasterDataScreen> {
         return _card(
           title: item['cylinder_type']?.toString() ?? 'N/A',
           rows: [
-            _row('Purchase',
-                _fmtMoney(num.tryParse('${item['purchase_price'] ?? 0}'))),
             _row(
-                'Selling', _fmtMoney(num.tryParse('${item['selling_price'] ?? 0}'))),
+              'Purchase',
+              _fmtMoney(num.tryParse('${item['purchase_price'] ?? 0}')),
+            ),
+            _row(
+              'Selling',
+              _fmtMoney(num.tryParse('${item['selling_price'] ?? 0}')),
+            ),
             _row('Effective', _fmtDate(item['effective_date']?.toString())),
           ],
         );
@@ -243,8 +247,10 @@ class _MasterDataScreenState extends ConsumerState<MasterDataScreen> {
             _row('Type', item['type']?.toString() ?? '—'),
             _row('Branch', item['branch_name']?.toString() ?? '—'),
             _row('Phone', item['phone']?.toString() ?? '—'),
-            _row('Credit limit',
-                _fmtMoney(num.tryParse('${item['credit_limit'] ?? 0}'))),
+            _row(
+              'Credit limit',
+              _fmtMoney(num.tryParse('${item['credit_limit'] ?? 0}')),
+            ),
           ],
         );
       case 'Vehicles':
@@ -268,7 +274,8 @@ class _MasterDataScreenState extends ConsumerState<MasterDataScreen> {
             _row('Email', item['email']?.toString() ?? '—'),
             _row('Role', item['role']?.toString() ?? '—'),
             _row('Phone', item['phone']?.toString() ?? '—'),
-            if (branch is Map) _row('Branch', branch['name']?.toString() ?? '—'),
+            if (branch is Map)
+              _row('Branch', branch['name']?.toString() ?? '—'),
           ],
         );
       default:
@@ -293,10 +300,9 @@ class _MasterDataScreenState extends ConsumerState<MasterDataScreen> {
                 Expanded(
                   child: Text(
                     title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 if (badge != null && badge.isNotEmpty)
@@ -324,17 +330,16 @@ class _MasterDataScreenState extends ConsumerState<MasterDataScreen> {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(fontWeight: FontWeight.w500),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
         ],

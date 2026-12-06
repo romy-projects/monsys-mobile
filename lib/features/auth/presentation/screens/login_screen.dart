@@ -27,6 +27,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String? _errorMessage;
   bool _obscurePassword = true;
   bool _needsTwoFactor = false;
+  bool _rememberMe = false;
 
   /// Sanctum token name shown in the panel's "devices" list.
   static const _deviceName = 'monsys-mobile';
@@ -67,6 +68,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
       if (response.statusCode == 200 && data is Map) {
         if (data['token'] != null) {
+          await authStorage.setRememberMe(_rememberMe);
           await authStorage.saveToken(data['token'].toString());
         }
 
@@ -74,7 +76,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         final userJson = rawUser is Map
             ? Map<String, dynamic>.from(rawUser)
             : <String, dynamic>{};
-        final mustChangePassword = data['must_change_password'] == true ||
+        final mustChangePassword =
+            data['must_change_password'] == true ||
             userJson['must_change_password'] == true;
         if (userJson.isNotEmpty) {
           if (mustChangePassword) {
@@ -87,7 +90,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         // Register the FCM push token with the backend. Safe no-op until the
         // Firebase config files are added (TASKLIST.md → M-11).
         unawaited(
-            ref.read(notificationServiceProvider).initializeAndRegister());
+          ref.read(notificationServiceProvider).initializeAndRegister(),
+        );
 
         if (!mounted) return;
         if (mustChangePassword) {
@@ -146,14 +150,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       setState(() {
         _needsTwoFactor = true;
         _errorMessage =
-            _firstError(errors, 'one_time_password') ?? 'Invalid two-factor code.';
+            _firstError(errors, 'one_time_password') ??
+            'Invalid two-factor code.';
       });
       return;
     }
 
     if (status == 403) {
       setState(() {
-        _errorMessage = message ??
+        _errorMessage =
+            message ??
             'Your account is inactive. Please contact your administrator.';
       });
       return;
@@ -161,7 +167,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (status == 422) {
       setState(() {
-        _errorMessage = _firstError(errors, 'email') ??
+        _errorMessage =
+            _firstError(errors, 'email') ??
             message ??
             'Login failed. Please check your credentials.';
       });
@@ -202,7 +209,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                        color: colorScheme.primaryContainer.withValues(
+                          alpha: 0.3,
+                        ),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -214,7 +223,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 24),
                     Text(
                       'Monitoring System',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: colorScheme.primary,
                           ),
@@ -224,8 +234,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text(
                       'Sign in to continue',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 48),
@@ -253,7 +263,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             Expanded(
                               child: Text(
                                 _errorMessage!,
-                                style: TextStyle(color: colorScheme.onErrorContainer),
+                                style: TextStyle(
+                                  color: colorScheme.onErrorContainer,
+                                ),
                               ),
                             ),
                           ],
@@ -322,8 +334,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         autofillHints: const [AutofillHints.oneTimeCode],
                         decoration: const InputDecoration(
                           labelText: 'Authenticator code',
-                          helperText:
-                              '6-digit TOTP code, or a recovery code',
+                          helperText: '6-digit TOTP code, or a recovery code',
                           prefixIcon: Icon(Icons.shield_outlined),
                         ),
                         validator: (value) {
@@ -338,6 +349,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         },
                       ),
                     ],
+                    const SizedBox(height: 12),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _rememberMe,
+                      onChanged: _isLoading
+                          ? null
+                          : (value) => setState(() {
+                              _rememberMe = value ?? false;
+                            }),
+                      title: const Text('Remember me on this device'),
+                      subtitle: const Text(
+                        'Stores only the secure session, never your password.',
+                      ),
+                    ),
                     const SizedBox(height: 24),
 
                     // Login button

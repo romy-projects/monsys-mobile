@@ -24,6 +24,7 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 /// `build()`, which reset navigation on every provider change).
 final routerProvider = Provider<GoRouter>((ref) {
   final authStorage = ref.read(authStorageProvider);
+  final rememberMeInitialization = authStorage.initializeRememberMe();
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
@@ -116,6 +117,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
     redirect: (context, state) async {
+      await rememberMeInitialization;
       final token = await authStorage.getToken();
       final isLoggedIn = token != null;
       final location = state.matchedLocation;
@@ -130,8 +132,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Forced rotation: panelx allows the mobile token but the app must show
       // the change-password screen until must_change_password clears.
-      final user =
-          UserAccount.fromJsonString(await authStorage.getUser() ?? '');
+      final user = UserAccount.fromJsonString(
+        await authStorage.getUser() ?? '',
+      );
       if (user.hasPendingPasswordRotation &&
           !location.startsWith('/change-password')) {
         return '/change-password?forced=1';

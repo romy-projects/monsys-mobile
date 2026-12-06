@@ -66,7 +66,8 @@ class NotificationService {
       // Foreground: message arrived while the app is open.
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint(
-            'FCM foreground: ${message.notification?.title ?? message.data}');
+          'FCM foreground: ${message.notification?.title ?? message.data}',
+        );
       });
 
       // Background: user tapped a notification and the app resumed.
@@ -75,14 +76,13 @@ class NotificationService {
       });
 
       // Terminated: app was cold-started by tapping a notification.
-      final initialMessage =
-          await FirebaseMessaging.instance.getInitialMessage();
+      final initialMessage = await FirebaseMessaging.instance
+          .getInitialMessage();
       if (initialMessage != null) {
         debugPrint('FCM cold start: ${initialMessage.data}');
       }
 
-      FirebaseMessaging.onBackgroundMessage(
-          firebaseMessagingBackgroundHandler);
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
       debugPrint('FCM push notifications active.');
       return true;
@@ -91,8 +91,9 @@ class NotificationService {
       return false;
     } on FirebaseException catch (e) {
       debugPrint(
-          'FCM unavailable (Firebase not configured: ${e.code}). '
-          'Add google-services.json / GoogleService-Info.plist to activate.');
+        'FCM unavailable (Firebase not configured: ${e.code}). '
+        'Add google-services.json / GoogleService-Info.plist to activate.',
+      );
       return false;
     } catch (e) {
       debugPrint('FCM setup skipped: $e');
@@ -118,7 +119,9 @@ class NotificationService {
         return;
     }
     try {
-      await _ref.read(apiServiceProvider).post(
+      await _ref
+          .read(apiServiceProvider)
+          .post(
             ApiConstants.deviceToken,
             data: {'fcm_token': token, 'platform': platform},
           );

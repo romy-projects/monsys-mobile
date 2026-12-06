@@ -59,7 +59,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
       if (response.statusCode == 200) {
         final raw = response.data;
-        final payload = raw is Map ? Map<String, dynamic>.from(raw) : const <String, dynamic>{};
+        final payload = raw is Map
+            ? Map<String, dynamic>.from(raw)
+            : const <String, dynamic>{};
         final summary = user.isHqRole
             ? DashboardSummary.fromMain(payload)
             : DashboardSummary.fromBranch(payload);
@@ -106,10 +108,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: _loadDashboard,
-        child: _buildBody(),
-      ),
+      body: RefreshIndicator(onRefresh: _loadDashboard, child: _buildBody()),
     );
   }
 
@@ -139,7 +138,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: const [
-          SizedBox(height: 360, child: AppEmptyState(message: 'No data available')),
+          SizedBox(
+            height: 360,
+            child: AppEmptyState(message: 'No data available'),
+          ),
         ],
       );
     }
@@ -210,8 +212,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           _user.name.isNotEmpty
                               ? 'Welcome, ${_user.name}!'
                               : 'Welcome back!',
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -235,10 +238,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _chip(_user.roleLabel, Icons.verified_user_outlined,
-                      colorScheme.primary),
-                  _chip(_user.scopeLabel, Icons.location_on_outlined,
-                      colorScheme.secondary),
+                  _chip(
+                    _user.roleLabel,
+                    Icons.verified_user_outlined,
+                    colorScheme.primary,
+                  ),
+                  _chip(
+                    _user.scopeLabel,
+                    Icons.location_on_outlined,
+                    colorScheme.secondary,
+                  ),
                 ],
               ),
               if (_user.hasPendingPasswordRotation) ...[
@@ -254,8 +263,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.lock_clock,
-                            size: 18, color: Colors.orange),
+                        const Icon(
+                          Icons.lock_clock,
+                          size: 18,
+                          color: Colors.orange,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -382,14 +394,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           runSpacing: 8,
           children: summary.isBranchScoped
               ? [
-                  _chip('${summary.lowStockItems.length} stock alerts',
-                      Icons.warning_amber_rounded, Colors.orange),
+                  _chip(
+                    '${summary.lowStockItems.length} stock alerts',
+                    Icons.warning_amber_rounded,
+                    Colors.orange,
+                  ),
                 ]
               : [
-                  _chip('${summary.branchCount} active branches',
-                      Icons.storefront, Colors.blue),
-                  _chip('${summary.lowStockCount} low stock',
-                      Icons.warning_amber_rounded, Colors.orange),
+                  _chip(
+                    '${summary.branchCount} active branches',
+                    Icons.storefront,
+                    Colors.blue,
+                  ),
+                  _chip(
+                    '${summary.lowStockCount} low stock',
+                    Icons.warning_amber_rounded,
+                    Colors.orange,
+                  ),
                 ],
         ),
       ],
@@ -402,19 +423,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final theme = Theme.of(context);
     final rows = summary.isBranchScoped
         ? summary.lowStockItems
-            .map((row) => _LowStockRow(
+              .map(
+                (row) => _LowStockRow(
                   title: '${row.cylinderType} cylinders',
                   subtitle: '${row.qtyFull} full · ${row.qtyEmpty} empty',
                   level: row.alertLevel,
-                ))
-            .toList()
+                ),
+              )
+              .toList()
         : summary.lowStockAlerts
-            .map((alert) => _LowStockRow(
+              .map(
+                (alert) => _LowStockRow(
                   title: '${alert.cylinderType} · ${alert.branchName}',
                   subtitle: '${alert.qtyFull} full cylinders left',
                   level: StockAlertLevel.danger,
-                ))
-            .toList();
+                ),
+              )
+              .toList();
 
     return Card(
       child: Padding(
@@ -424,14 +449,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.warning_amber_rounded,
-                    color: Colors.orange, size: 20),
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.orange,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Low stock alerts',
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 TextButton(
@@ -503,8 +532,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 Expanded(
                   child: Text(
                     'Sales · last ${summary.chartDays} days',
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 Text(
@@ -594,8 +624,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 Expanded(
                   child: Text(
                     'Incoming Purchase Orders',
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 TextButton(
@@ -609,8 +640,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: [
-                    const Icon(Icons.local_shipping_outlined,
-                        size: 18, color: Colors.indigo),
+                    const Icon(
+                      Icons.local_shipping_outlined,
+                      size: 18,
+                      color: Colors.indigo,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -618,8 +652,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         children: [
                           Text(
                             order.number,
-                            style: theme.textTheme.bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w600),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           Text(
                             '${order.cylinderType} · ${order.quantity} qty'
@@ -643,20 +678,44 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildQuickActions() {
     final actions = <Widget>[
-      _actionCard(Icons.receipt_long, 'Orders', Colors.purple,
-          () => context.go('/orders')),
-      _actionCard(Icons.inventory, 'Stock', Colors.blue,
-          () => context.go('/stock')),
-      _actionCard(Icons.bar_chart, 'Reports', Colors.teal,
-          () => context.go('/reports')),
+      _actionCard(
+        Icons.receipt_long,
+        'Orders',
+        Colors.purple,
+        () => context.go('/orders'),
+      ),
+      _actionCard(
+        Icons.inventory,
+        'Stock',
+        Colors.blue,
+        () => context.go('/stock'),
+      ),
+      _actionCard(
+        Icons.bar_chart,
+        'Reports',
+        Colors.teal,
+        () => context.go('/reports'),
+      ),
       if (_user.canViewFinance)
-        _actionCard(Icons.receipt, 'Finance', Colors.green,
-            () => context.push('/finance')),
+        _actionCard(
+          Icons.receipt,
+          'Finance',
+          Colors.green,
+          () => context.push('/finance'),
+        ),
       if (_user.canManageUsers)
-        _actionCard(Icons.dataset, 'Master Data', Colors.indigo,
-            () => context.push('/master-data')),
-      _actionCard(Icons.swap_horiz, 'Sirkulasi', Colors.deepOrange,
-          () => context.push('/cylinder-circulations')),
+        _actionCard(
+          Icons.dataset,
+          'Master Data',
+          Colors.indigo,
+          () => context.push('/master-data'),
+        ),
+      _actionCard(
+        Icons.swap_horiz,
+        'Sirkulasi',
+        Colors.deepOrange,
+        () => context.push('/cylinder-circulations'),
+      ),
     ];
 
     return Column(
@@ -664,10 +723,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       children: [
         Text(
           'Quick Actions',
-          style: Theme.of(context)
-              .textTheme
-              .titleMedium
-              ?.copyWith(fontWeight: FontWeight.bold),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         GridView.count(
@@ -708,9 +766,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               const SizedBox(height: 8),
               Text(
                 label,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -727,7 +785,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         const ShimmerLoading(
-            width: double.infinity, height: 120, borderRadius: 16),
+          width: double.infinity,
+          height: 120,
+          borderRadius: 16,
+        ),
         const SizedBox(height: 20),
         GridView.count(
           shrinkWrap: true,
@@ -747,7 +808,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ),
         const SizedBox(height: 20),
         const ShimmerLoading(
-            width: double.infinity, height: 160, borderRadius: 16),
+          width: double.infinity,
+          height: 160,
+          borderRadius: 16,
+        ),
       ],
     );
   }

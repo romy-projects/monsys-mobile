@@ -37,11 +37,11 @@ class UserAccount {
     bool isOwnerPusat = false,
     bool isRegionalLeader = false,
     bool isSuperAdmin = false,
-  })  : _canApproveOrders = canApproveOrders,
-        _canViewFinance = canViewFinance,
-        _isOwnerPusat = isOwnerPusat,
-        _isRegionalLeader = isRegionalLeader,
-        _isSuperAdmin = isSuperAdmin;
+  }) : _canApproveOrders = canApproveOrders,
+       _canViewFinance = canViewFinance,
+       _isOwnerPusat = isOwnerPusat,
+       _isRegionalLeader = isRegionalLeader,
+       _isSuperAdmin = isSuperAdmin;
 
   factory UserAccount.fromJsonString(String userJson) {
     try {
@@ -121,8 +121,7 @@ class UserAccount {
 
   /// Branch-scoped roles — they receive `/dashboard/branch` and may only
   /// create Purchase Orders.
-  bool get isBranchRole =>
-      role == roleOwnerCabang || role == roleStaffGudang;
+  bool get isBranchRole => role == roleOwnerCabang || role == roleStaffGudang;
 
   /// staff_gudang is read-only in panelx (no mutations/close/order actions).
   bool get isReadOnlyRole => role == roleStaffGudang;

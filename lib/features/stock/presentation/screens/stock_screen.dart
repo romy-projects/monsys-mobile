@@ -29,7 +29,13 @@ class _StockScreenState extends ConsumerState<StockScreen>
   String _selectedMutationType = 'all';
 
   final List<String> _cylinderTypes = ['all', '3kg', '5.5kg', '12kg', '50kg'];
-  final List<String> _mutationTypes = ['all', 'in', 'out', 'transfer', 'adjustment'];
+  final List<String> _mutationTypes = [
+    'all',
+    'in',
+    'out',
+    'transfer',
+    'adjustment',
+  ];
 
   // Golden Rule (GET /stock/is-closed): null = still loading / unavailable
   bool? _isTodaySubmitted;
@@ -78,8 +84,10 @@ class _StockScreenState extends ConsumerState<StockScreen>
         queryParams = {'cylinder_type': _selectedCylinderType};
       }
 
-      final response =
-          await apiService.get(ApiConstants.stock, queryParameters: queryParams);
+      final response = await apiService.get(
+        ApiConstants.stock,
+        queryParameters: queryParams,
+      );
 
       if (response.statusCode == 200) {
         final responseData = response.data;
@@ -116,8 +124,10 @@ class _StockScreenState extends ConsumerState<StockScreen>
         queryParams['cylinder_type'] = _selectedCylinderType;
       }
 
-      final response = await apiService.get(ApiConstants.stockMutations,
-          queryParameters: queryParams);
+      final response = await apiService.get(
+        ApiConstants.stockMutations,
+        queryParameters: queryParams,
+      );
 
       if (response.statusCode == 200) {
         final responseData = response.data;
@@ -230,10 +240,12 @@ class _StockScreenState extends ConsumerState<StockScreen>
 
   void _showSnack(String message, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: error ? Colors.red : Colors.green,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? Colors.red : Colors.green,
+      ),
+    );
   }
 
   String? _messageFrom(Object? data) {
@@ -267,8 +279,9 @@ class _StockScreenState extends ConsumerState<StockScreen>
                 children: [
                   DropdownButtonFormField<String>(
                     initialValue: cylinderType,
-                    decoration:
-                        const InputDecoration(labelText: 'Cylinder type'),
+                    decoration: const InputDecoration(
+                      labelText: 'Cylinder type',
+                    ),
                     items: [
                       for (final t in _cylinderTypes.skip(1))
                         DropdownMenuItem(value: t, child: Text(t)),
@@ -279,15 +292,20 @@ class _StockScreenState extends ConsumerState<StockScreen>
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: mutationType,
-                    decoration:
-                        const InputDecoration(labelText: 'Mutation type'),
+                    decoration: const InputDecoration(
+                      labelText: 'Mutation type',
+                    ),
                     items: const [
                       DropdownMenuItem(value: 'in', child: Text('In')),
                       DropdownMenuItem(value: 'out', child: Text('Out')),
                       DropdownMenuItem(
-                          value: 'transfer', child: Text('Transfer')),
+                        value: 'transfer',
+                        child: Text('Transfer'),
+                      ),
                       DropdownMenuItem(
-                          value: 'adjustment', child: Text('Adjustment')),
+                        value: 'adjustment',
+                        child: Text('Adjustment'),
+                      ),
                     ],
                     onChanged: (v) =>
                         setDialogState(() => mutationType = v ?? 'in'),
@@ -296,8 +314,9 @@ class _StockScreenState extends ConsumerState<StockScreen>
                   TextFormField(
                     controller: quantityController,
                     keyboardType: TextInputType.number,
-                    decoration:
-                        const InputDecoration(labelText: 'Quantity (min 1)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Quantity (min 1)',
+                    ),
                     validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1
                         ? 'Quantity must be at least 1'
                         : null,
@@ -329,13 +348,15 @@ class _StockScreenState extends ConsumerState<StockScreen>
                   TextFormField(
                     controller: referenceController,
                     decoration: const InputDecoration(
-                        labelText: 'Reference no. (optional)'),
+                      labelText: 'Reference no. (optional)',
+                    ),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: notesController,
                     decoration: const InputDecoration(
-                        labelText: 'Notes (optional)'),
+                      labelText: 'Notes (optional)',
+                    ),
                   ),
                 ],
               ),
@@ -353,8 +374,9 @@ class _StockScreenState extends ConsumerState<StockScreen>
                   'cylinder_type': cylinderType,
                   'mutation_type': mutationType,
                   'quantity': int.parse(quantityController.text.trim()),
-                  'mutation_date':
-                      DateFormat('yyyy-MM-dd').format(mutationDate),
+                  'mutation_date': DateFormat(
+                    'yyyy-MM-dd',
+                  ).format(mutationDate),
                   if (referenceController.text.trim().isNotEmpty)
                     'reference_no': referenceController.text.trim(),
                   if (notesController.text.trim().isNotEmpty)
@@ -385,12 +407,16 @@ class _StockScreenState extends ConsumerState<StockScreen>
         _loadMutations();
         _loadStockItems();
       } else {
-        _showSnack(_messageFrom(response.data) ?? 'Failed to create mutation',
-            error: true);
+        _showSnack(
+          _messageFrom(response.data) ?? 'Failed to create mutation',
+          error: true,
+        );
       }
     } on DioException catch (e) {
-      _showSnack(_messageFrom(e.response?.data) ?? 'Failed to create mutation',
-          error: true);
+      _showSnack(
+        _messageFrom(e.response?.data) ?? 'Failed to create mutation',
+        error: true,
+      );
     } catch (_) {
       _showSnack('Failed to create mutation', error: true);
     }
@@ -441,7 +467,8 @@ class _StockScreenState extends ConsumerState<StockScreen>
                   DropdownButtonFormField<String>(
                     initialValue: cylinderType,
                     decoration: const InputDecoration(
-                        labelText: 'Cylinder type (close is per type)'),
+                      labelText: 'Cylinder type (close is per type)',
+                    ),
                     items: [
                       for (final t in _cylinderTypes.skip(1))
                         DropdownMenuItem(value: t, child: Text(t)),
@@ -473,8 +500,7 @@ class _StockScreenState extends ConsumerState<StockScreen>
                   TextFormField(
                     controller: damagedController,
                     keyboardType: TextInputType.number,
-                    decoration:
-                        const InputDecoration(labelText: 'Qty damaged'),
+                    decoration: const InputDecoration(labelText: 'Qty damaged'),
                     validator: (v) => int.tryParse(v ?? '') == null
                         ? 'Enter a whole number'
                         : null,
@@ -490,7 +516,8 @@ class _StockScreenState extends ConsumerState<StockScreen>
                   TextFormField(
                     controller: notesController,
                     decoration: const InputDecoration(
-                        labelText: 'Notes (optional)'),
+                      labelText: 'Notes (optional)',
+                    ),
                   ),
                 ],
               ),
@@ -536,19 +563,22 @@ class _StockScreenState extends ConsumerState<StockScreen>
           .post(ApiConstants.stockClose, data: payload);
       if (response.statusCode == 200 || response.statusCode == 201) {
         _showSnack(
-            _messageFrom(response.data) ?? "Today's stock close submitted");
+          _messageFrom(response.data) ?? "Today's stock close submitted",
+        );
         _loadCloseStatus();
         _loadCloses();
         _loadStockItems();
       } else {
         _showSnack(
-            _messageFrom(response.data) ?? 'Failed to submit stock close',
-            error: true);
+          _messageFrom(response.data) ?? 'Failed to submit stock close',
+          error: true,
+        );
       }
     } on DioException catch (e) {
       _showSnack(
-          _messageFrom(e.response?.data) ?? 'Failed to submit stock close',
-          error: true);
+        _messageFrom(e.response?.data) ?? 'Failed to submit stock close',
+        error: true,
+      );
     } catch (_) {
       _showSnack('Failed to submit stock close', error: true);
     }
@@ -604,19 +634,19 @@ class _StockScreenState extends ConsumerState<StockScreen>
             child: _isLoading && _selectedTab == 0
                 ? _buildSkeletonLoading()
                 : _errorMessage != null && _selectedTab == 0
-                    ? AppErrorState(
-                        message: _errorMessage!,
-                        onRetry: _loadStockItems,
-                      )
-                    : TabBarView(
-                        controller: _tabController,
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: [
-                          _buildStockItemsTab(),
-                          _buildMutationsTab(),
-                          _buildClosesTab(),
-                        ],
-                      ),
+                ? AppErrorState(
+                    message: _errorMessage!,
+                    onRetry: _loadStockItems,
+                  )
+                : TabBarView(
+                    controller: _tabController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: [
+                      _buildStockItemsTab(),
+                      _buildMutationsTab(),
+                      _buildClosesTab(),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -791,9 +821,12 @@ class _StockScreenState extends ConsumerState<StockScreen>
                         const SizedBox(height: 4),
                         Text(
                           'Branch: ${item['branch_name'] ?? 'N/A'}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
                         ),
                       ],
                     ),
@@ -803,10 +836,11 @@ class _StockScreenState extends ConsumerState<StockScreen>
                     children: [
                       Text(
                         '${item['qty_full'] ?? 0}',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.blue,
+                            ),
                       ),
                       Text(
                         'units',
@@ -841,8 +875,9 @@ class _StockScreenState extends ConsumerState<StockScreen>
         itemBuilder: (context, index) {
           final mutation = _mutations[index];
           final date = mutation['mutation_date'] != null
-              ? DateFormat('dd MMM yyyy')
-                  .format(DateTime.parse(mutation['mutation_date']))
+              ? DateFormat(
+                  'dd MMM yyyy',
+                ).format(DateTime.parse(mutation['mutation_date']))
               : 'N/A';
 
           Color getTypeColor(String type) {
@@ -877,7 +912,11 @@ class _StockScreenState extends ConsumerState<StockScreen>
                           color: typeColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(Icons.swap_horiz, color: typeColor, size: 20),
+                        child: Icon(
+                          Icons.swap_horiz,
+                          color: typeColor,
+                          size: 20,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -892,9 +931,12 @@ class _StockScreenState extends ConsumerState<StockScreen>
                             ),
                             Text(
                               'Date: $date',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
                             ),
                           ],
                         ),
@@ -955,8 +997,9 @@ class _StockScreenState extends ConsumerState<StockScreen>
         itemBuilder: (context, index) {
           final close = _closes[index];
           final date = close['close_date'] != null
-              ? DateFormat('dd MMM yyyy')
-                  .format(DateTime.parse(close['close_date']))
+              ? DateFormat(
+                  'dd MMM yyyy',
+                ).format(DateTime.parse(close['close_date']))
               : 'N/A';
 
           return Card(
@@ -974,7 +1017,11 @@ class _StockScreenState extends ConsumerState<StockScreen>
                           color: Colors.orange.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.close, color: Colors.orange, size: 20),
+                        child: const Icon(
+                          Icons.close,
+                          color: Colors.orange,
+                          size: 20,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -997,7 +1044,11 @@ class _StockScreenState extends ConsumerState<StockScreen>
                       const SizedBox(width: 8),
                       _buildQtyChip('Empty', close['qty_empty'], Colors.orange),
                       const SizedBox(width: 8),
-                      _buildQtyChip('Damaged', close['qty_damaged'], Colors.red),
+                      _buildQtyChip(
+                        'Damaged',
+                        close['qty_damaged'],
+                        Colors.red,
+                      ),
                     ],
                   ),
                 ],
@@ -1026,9 +1077,9 @@ class _StockScreenState extends ConsumerState<StockScreen>
           Expanded(
             child: Text(
               value,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
         ],

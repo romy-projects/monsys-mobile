@@ -18,7 +18,8 @@ class ApiConstants {
   static const String logout = '/auth/logout';
   static const String me = '/me';
   static const String authRefresh = '/auth/refresh';
-  static const String authPassword = '/auth/password'; // T18-01: change password
+  static const String authPassword =
+      '/auth/password'; // T18-01: change password
 
   // Dashboard
   static const String dashboardMain = '/dashboard/main';
@@ -32,11 +33,14 @@ class ApiConstants {
   static const String stockIsClosed = '/stock/is-closed';
 
   // Orders — SO / LO / PO live under delivery_orders on the API and are
-  // distinguished by `document_type`. Legacy Delivery Orders are read-only.
-  static const String legacyDeliveryOrders = '/delivery-orders';
-  static const String salesOrders = '/sales-orders'; // SO: Main Branch -> Pertamina
-  static const String loadingOrders = '/loading-orders'; // LO: loading instruction to Transportir
-  static const String purchaseOrders = '/purchase-orders'; // PO: Branches -> Main Branch
+  // distinguished by `document_type`. Delivery Orders (DO) were retired:
+  // POST /delivery-orders no longer exists, so the app has no DO endpoints.
+  static const String salesOrders =
+      '/sales-orders'; // SO: Main Branch -> Pertamina
+  static const String loadingOrders =
+      '/loading-orders'; // LO: loading instruction to Transportir
+  static const String purchaseOrders =
+      '/purchase-orders'; // PO: Branches -> Main Branch
 
   // Sales & Costs
   static const String sales = '/sales';
@@ -50,7 +54,8 @@ class ApiConstants {
 
   // Tabung Sirkulasi (cylinder circulation ledger)
   static const String cylinderCirculations = '/cylinder-circulations';
-  static const String cylinderCirculationsSummary = '/cylinder-circulations/summary';
+  static const String cylinderCirculationsSummary =
+      '/cylinder-circulations/summary';
 
   // Master Data
   static const String branches = '/branches';

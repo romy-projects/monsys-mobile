@@ -56,7 +56,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     });
 
     try {
-      final response = await ref.read(apiServiceProvider).post(
+      final response = await ref
+          .read(apiServiceProvider)
+          .post(
             ApiConstants.authPassword,
             data: {
               'current_password': _currentController.text,
@@ -92,14 +94,16 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
       setState(() {
         _submitting = false;
-        _errorMessage = _extractMessage(response.data) ??
+        _errorMessage =
+            _extractMessage(response.data) ??
             'Failed to change the password (HTTP ${response.statusCode}).';
       });
     } on DioException catch (e) {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _errorMessage = _extractMessage(e.response?.data) ??
+        _errorMessage =
+            _extractMessage(e.response?.data) ??
             'Failed to change the password. Please try again.';
       });
     } catch (_) {
@@ -161,9 +165,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.forced ? 'Set a new password' : 'Change Password',
-        ),
+        title: Text(widget.forced ? 'Set a new password' : 'Change Password'),
         automaticallyImplyLeading: !widget.forced,
         actions: [
           if (widget.forced)

@@ -13,62 +13,65 @@ class ApiService {
   bool _isRefreshing = false;
 
   ApiService(this._ref) {
-    _dio = Dio(BaseOptions(
-      baseUrl: ApiConstants.baseUrl,
-      connectTimeout: ApiConstants.timeout,
-      receiveTimeout: ApiConstants.timeout,
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      },
-    ));
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: ApiConstants.baseUrl,
+        connectTimeout: ApiConstants.timeout,
+        receiveTimeout: ApiConstants.timeout,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ),
+    );
 
-    _dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        final token = await _ref.read(authStorageProvider).getToken();
-        if (token != null) {
-          options.headers['Authorization'] = 'Bearer $token';
-        }
-        return handler.next(options);
-      },
-      onError: (DioException e, handler) async {
-        // On 401, try to refresh the Sanctum token once and replay the
-        // original request. Auth/login/refresh calls themselves are excluded,
-        // as are already-retried requests (prevents infinite loops).
-        final path = e.requestOptions.path;
-        final alreadyRetried = e.requestOptions.extra['_retried'] == true;
-
-        if (e.response?.statusCode == 401 &&
-            !alreadyRetried &&
-            path != ApiConstants.login &&
-            path != ApiConstants.authRefresh) {
-          final newToken = await _tryRefreshToken();
-
-          if (newToken != null) {
-            final retryOptions = e.requestOptions
-              ..extra['_retried'] = true
-              ..headers['Authorization'] = 'Bearer $newToken';
-            try {
-              final response = await _dio.fetch(retryOptions);
-              return handler.resolve(response);
-            } on DioException catch (retryError) {
-              return handler.next(retryError);
-            }
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await _ref.read(authStorageProvider).getToken();
+          if (token != null) {
+            options.headers['Authorization'] = 'Bearer $token';
           }
+          return handler.next(options);
+        },
+        onError: (DioException e, handler) async {
+          // On 401, try to refresh the Sanctum token once and replay the
+          // original request. Auth/login/refresh calls themselves are excluded,
+          // as are already-retried requests (prevents infinite loops).
+          final path = e.requestOptions.path;
+          final alreadyRetried = e.requestOptions.extra['_retried'] == true;
 
-          // Refresh failed -> the session is gone. Clear stored credentials
-          // so the router redirect sends the user back to /login.
-          await _ref.read(authStorageProvider).clearAll();
-        }
-        return handler.next(e);
-      },
-    ));
+          if (e.response?.statusCode == 401 &&
+              !alreadyRetried &&
+              path != ApiConstants.login &&
+              path != ApiConstants.authRefresh) {
+            final newToken = await _tryRefreshToken();
+
+            if (newToken != null) {
+              final retryOptions = e.requestOptions
+                ..extra['_retried'] = true
+                ..headers['Authorization'] = 'Bearer $newToken';
+              try {
+                final response = await _dio.fetch(retryOptions);
+                return handler.resolve(response);
+              } on DioException catch (retryError) {
+                return handler.next(retryError);
+              }
+            }
+
+            // Refresh failed -> the session is gone. Clear stored credentials
+            // so the router redirect sends the user back to /login.
+            await _ref.read(authStorageProvider).clearAll();
+          }
+          return handler.next(e);
+        },
+      ),
+    );
 
     // Add logging in dev mode
-    _dio.interceptors.add(LogInterceptor(
-      requestBody: true,
-      responseBody: true,
-    ));
+    _dio.interceptors.add(
+      LogInterceptor(requestBody: true, responseBody: true),
+    );
   }
 
   /// Attempts POST /auth/refresh (panelx deletes the current access token and
@@ -93,10 +96,11 @@ class ApiService {
       final payload = data is Map && data['data'] is Map
           ? data['data'] as Map
           : data is Map
-              ? data
-              : null;
-      final newToken =
-          payload != null && payload['token'] is String ? payload['token'] as String : null;
+          ? data
+          : null;
+      final newToken = payload != null && payload['token'] is String
+          ? payload['token'] as String
+          : null;
 
       if (newToken != null) {
         await authStorage.saveToken(newToken);

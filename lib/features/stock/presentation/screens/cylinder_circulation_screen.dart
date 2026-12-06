@@ -112,8 +112,9 @@ class _CylinderCirculationScreenState
         _failLedger('Failed to load circulation entries');
       }
     } on DioException catch (e) {
-      _failLedger(_messageFrom(e.response?.data) ??
-          'Failed to load circulation entries');
+      _failLedger(
+        _messageFrom(e.response?.data) ?? 'Failed to load circulation entries',
+      );
     } catch (_) {
       _failLedger('Failed to load circulation entries');
     }
@@ -153,8 +154,10 @@ class _CylinderCirculationScreenState
         _failSummary('Failed to load the circulation summary');
       }
     } on DioException catch (e) {
-      _failSummary(_messageFrom(e.response?.data) ??
-          'Failed to load the circulation summary');
+      _failSummary(
+        _messageFrom(e.response?.data) ??
+            'Failed to load the circulation summary',
+      );
     } catch (_) {
       _failSummary('Failed to load the circulation summary');
     }
@@ -201,10 +204,7 @@ class _CylinderCirculationScreenState
           : Column(
               children: [
                 AppSegmentedTabs(
-                  labels: [
-                    'Ledger',
-                    if (_user.isHqRole) 'Summary',
-                  ],
+                  labels: ['Ledger', if (_user.isHqRole) 'Summary'],
                   selectedIndex: controller.index,
                   onChanged: (index) => controller.animateTo(index),
                 ),
@@ -256,7 +256,8 @@ class _CylinderCirculationScreenState
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
                   label: Text(
-                      type == 'all' ? 'All types' : _transactionLabel(type)),
+                    type == 'all' ? 'All types' : _transactionLabel(type),
+                  ),
                   selected: _selectedTransactionType == type,
                   onSelected: (_) {
                     setState(() => _selectedTransactionType = type);
@@ -329,9 +330,8 @@ class _CylinderCirculationScreenState
                         '${_fmtDate(entry['transaction_date']?.toString())}  •  '
                         'Qty ${entry['quantity'] ?? 0}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color:
-                                  Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -349,8 +349,7 @@ class _CylinderCirculationScreenState
             if ((entry['handled_by'] ?? '').toString().isNotEmpty)
               _infoLine('Handled by', entry['handled_by']?.toString() ?? '—'),
             if ((entry['description'] ?? '').toString().isNotEmpty)
-              _infoLine(
-                  'Description', entry['description']?.toString() ?? '—'),
+              _infoLine('Description', entry['description']?.toString() ?? '—'),
             if ((entry['notes'] ?? '').toString().isNotEmpty)
               _infoLine('Notes', entry['notes']?.toString() ?? '—'),
           ],
@@ -370,17 +369,16 @@ class _CylinderCirculationScreenState
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(fontWeight: FontWeight.w500),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
         ],
@@ -455,15 +453,21 @@ class _CylinderCirculationScreenState
               for (final row in _summaryRows)
                 DataRow(
                   cells: [
-                    DataCell(Text(row is Map
-                        ? row['branch_name']?.toString() ?? '—'
-                        : '—')),
-                    for (final type in _summaryTypes)
-                      DataCell(Text(
+                    DataCell(
+                      Text(
                         row is Map
-                            ? '${(row['balances'] as Map?)?[type] ?? 0}'
-                            : '0',
-                      )),
+                            ? row['branch_name']?.toString() ?? '—'
+                            : '—',
+                      ),
+                    ),
+                    for (final type in _summaryTypes)
+                      DataCell(
+                        Text(
+                          row is Map
+                              ? '${(row['balances'] as Map?)?[type] ?? 0}'
+                              : '0',
+                        ),
+                      ),
                   ],
                 ),
             ],
@@ -514,27 +518,33 @@ class _CylinderCirculationScreenState
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: transactionType,
-                    decoration:
-                        const InputDecoration(labelText: 'Transaction type'),
+                    decoration: const InputDecoration(
+                      labelText: 'Transaction type',
+                    ),
                     items: [
                       for (final t in _transactionTypes)
                         DropdownMenuItem(
-                            value: t, child: Text(_transactionLabel(t))),
+                          value: t,
+                          child: Text(_transactionLabel(t)),
+                        ),
                     ],
                     onChanged: (v) => setDialogState(
-                        () => transactionType = v ?? _transactionTypes.first),
+                      () => transactionType = v ?? _transactionTypes.first,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: cylinderType,
-                    decoration:
-                        const InputDecoration(labelText: 'Cylinder type'),
+                    decoration: const InputDecoration(
+                      labelText: 'Cylinder type',
+                    ),
                     items: [
                       for (final t in _cylinderTypes)
                         DropdownMenuItem(value: t, child: Text(t)),
                     ],
                     onChanged: (v) => setDialogState(
-                        () => cylinderType = v ?? _cylinderTypes.first),
+                      () => cylinderType = v ?? _cylinderTypes.first,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -563,8 +573,9 @@ class _CylinderCirculationScreenState
                   TextFormField(
                     controller: quantityController,
                     keyboardType: TextInputType.number,
-                    decoration:
-                        const InputDecoration(labelText: 'Quantity (min 1)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Quantity (min 1)',
+                    ),
                     validator: (v) => (int.tryParse(v ?? '') ?? 0) < 1
                         ? 'Quantity must be at least 1'
                         : null,
@@ -573,25 +584,29 @@ class _CylinderCirculationScreenState
                   TextFormField(
                     controller: soController,
                     decoration: const InputDecoration(
-                        labelText: 'SO number (optional)'),
+                      labelText: 'SO number (optional)',
+                    ),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: containerController,
                     decoration: const InputDecoration(
-                        labelText: 'Container no. (optional)'),
+                      labelText: 'Container no. (optional)',
+                    ),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: handledByController,
                     decoration: const InputDecoration(
-                        labelText: 'Handled by (optional)'),
+                      labelText: 'Handled by (optional)',
+                    ),
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: descriptionController,
                     decoration: const InputDecoration(
-                        labelText: 'Description (optional)'),
+                      labelText: 'Description (optional)',
+                    ),
                   ),
                 ],
               ),
@@ -607,8 +622,9 @@ class _CylinderCirculationScreenState
                 if (!(formKey.currentState?.validate() ?? false)) return;
                 Navigator.pop(ctx, <String, dynamic>{
                   'branch_id': _user.branchId,
-                  'transaction_date':
-                      DateFormat('yyyy-MM-dd').format(transactionDate),
+                  'transaction_date': DateFormat(
+                    'yyyy-MM-dd',
+                  ).format(transactionDate),
                   'transaction_type': transactionType,
                   'cylinder_type': cylinderType,
                   'quantity': int.parse(quantityController.text.trim()),
@@ -648,12 +664,16 @@ class _CylinderCirculationScreenState
         _loadEntries();
         if (_user.isHqRole) _loadSummary();
       } else {
-        _showSnack(_messageFrom(response.data) ?? 'Failed to create entry',
-            error: true);
+        _showSnack(
+          _messageFrom(response.data) ?? 'Failed to create entry',
+          error: true,
+        );
       }
     } on DioException catch (e) {
-      _showSnack(_messageFrom(e.response?.data) ?? 'Failed to create entry',
-          error: true);
+      _showSnack(
+        _messageFrom(e.response?.data) ?? 'Failed to create entry',
+        error: true,
+      );
     } catch (_) {
       _showSnack('Failed to create entry', error: true);
     }
@@ -661,10 +681,12 @@ class _CylinderCirculationScreenState
 
   void _showSnack(String message, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message),
-      backgroundColor: error ? Colors.red : Colors.green,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: error ? Colors.red : Colors.green,
+      ),
+    );
   }
 
   String? _messageFrom(Object? data) {
