@@ -8,7 +8,7 @@ class ApiConstants {
   /// desktop builds can use http://localhost:8000/api/v1 directly.)
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://sumenergy.id/api/v1',
+    defaultValue: 'https://api.sumenergy.id/api/v1',
   );
 
   static const Duration timeout = Duration(seconds: 30);

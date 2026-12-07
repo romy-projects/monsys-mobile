@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.1.0+1
 
 environment:
   sdk: ^3.10.3
@@ -52,12 +52,24 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter_launcher_icons:
+  android: "sum_monitor_launcher"
+  ios: false
+  image_path: "assets/branding/sum-monitor-launcher.png"
+  adaptive_icon_background: "#F7F9FC"
+  adaptive_icon_foreground: "assets/branding/sum-monitor-launcher.png"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  assets:
+    - assets/branding/panelx-logo.svg
+    - assets/branding/panelx-logo.png
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

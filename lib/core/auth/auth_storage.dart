@@ -37,6 +37,10 @@ class AuthStorage {
   Future<void> initializeRememberMe() async {
     final preference = await getRememberMePreference();
     final persistedToken = await _storage.read(key: _tokenKey);
+    final persistedUser = await _storage.read(key: _userKey);
+
+    if (persistedToken != null) _memoryToken = persistedToken;
+    if (persistedUser != null) _memoryUser = persistedUser;
 
     if (preference == null) {
       _rememberMe = persistedToken != null;
@@ -49,6 +53,8 @@ class AuthStorage {
 
     _rememberMe = preference;
     if (!_rememberMe) {
+      _memoryToken = null;
+      _memoryUser = null;
       await _storage.delete(key: _tokenKey);
       await _storage.delete(key: _userKey);
     }

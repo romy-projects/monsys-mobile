@@ -214,15 +214,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.dashboard_outlined,
-                        size: 60,
-                        color: colorScheme.primary,
+                      child: Image.asset(
+                        'assets/branding/panelx-logo.png',
+                        width: 60,
+                        height: 60,
+                        fit: BoxFit.contain,
                       ),
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Monitoring System',
+                      'SUM Monitor',
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(
                             fontWeight: FontWeight.bold,
@@ -232,7 +233,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Sign in to continue',
+                      'SUM Energy monitoring',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
